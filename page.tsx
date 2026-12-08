@@ -67,7 +67,7 @@ export default function AboutPage() {
               <div className="absolute inset-[22%] flex items-center justify-center rounded-full border border-white/10 bg-gradient-to-br from-[#1a1550]/80 to-[#070518]/90 shadow-[0_0_80px_-10px_rgba(139,92,246,0.7)] backdrop-blur-xl">
                 <div className="text-center">
                   <p className="text-gradient font-display text-7xl font-semibold leading-none">PV</p>
-                  <p className="mt-3 text-[0.6rem] uppercase tracking-[0.32em] text-cyan/80">Priti Vyas</p>
+                  <p className="mt-3 text-[0.6rem] uppercase tracking-[0.32em] text-cyan">Priti Vyas</p>
                 </div>
               </div>
             </div>
@@ -83,7 +83,7 @@ export default function AboutPage() {
               </h2>
             </Reveal>
             <Reveal delay={200}>
-              <div className="mt-6 space-y-4 text-base leading-relaxed text-mist/75">
+              <div className="mt-6 space-y-4 text-base leading-relaxed text-mist/90">
                 <p>
                   {SITE.owner} is a Vedic astrologer and Vastu consultant based at Alkapuri, Vadodara. With{" "}
                   {SITE.claims.years} years of practice and {SITE.claims.families} families guided, her approach is rooted
@@ -105,7 +105,7 @@ export default function AboutPage() {
                 ].map(([v, l]) => (
                   <div key={l as string} className="glass rounded-2xl p-5">
                     <dt className="font-display text-4xl text-white">{v}</dt>
-                    <dd className="mt-1 text-[0.65rem] uppercase tracking-[0.18em] text-cyan/80">{l}</dd>
+                    <dd className="mt-1 text-[0.65rem] uppercase tracking-[0.18em] text-cyan">{l}</dd>
                   </div>
                 ))}
               </dl>
@@ -122,7 +122,7 @@ export default function AboutPage() {
               <div className="glass glass-hover h-full rounded-3xl p-7">
                 <span className="text-sm text-cyan">0{i + 1}</span>
                 <h3 className="mt-3 font-display text-2xl text-white">{t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mist/70">{d}</p>
+                <p className="mt-2 text-sm leading-relaxed text-mist/88">{d}</p>
               </div>
             </Reveal>
           ))}
@@ -140,14 +140,14 @@ export default function AboutPage() {
                 </span>
                 <div>
                   <h3 className="font-display text-2xl text-white">{t}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-mist/70">{d}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-mist/88">{d}</p>
                 </div>
               </div>
             </Reveal>
           ))}
         </div>
         <Reveal>
-          <p className="mt-10 text-center text-sm text-mist/60">
+          <p className="mt-10 text-center text-sm text-mist/80">
             Curious how consultations work?{" "}
             <Link href="/faq" className="text-cyan underline-offset-4 hover:underline">
               Read the FAQ

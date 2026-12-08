@@ -20,7 +20,7 @@ export default function PaymentInfo({ compact = false }: { compact?: boolean }) 
       </div>
       <ol className="mt-6 space-y-4">
         {steps.map((s, i) => (
-          <li key={i} className="flex gap-4 text-sm leading-relaxed text-mist/80">
+          <li key={i} className="flex gap-4 text-sm leading-relaxed text-mist/92">
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-cyan/40 text-[0.7rem] font-semibold text-cyan">
               {i + 1}
             </span>
@@ -44,7 +44,7 @@ export default function PaymentInfo({ compact = false }: { compact?: boolean }) 
           </a>
         )}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-mist/50">
+      <p className="mt-4 text-xs leading-relaxed text-mist/72">
         Always confirm the payee name before paying. We never ask for card details, OTPs or UPI PINs.
       </p>
     </div>

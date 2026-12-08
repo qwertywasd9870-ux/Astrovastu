@@ -27,12 +27,12 @@ export default function TestimonialsPage() {
           <div className="hidden h-12 w-px bg-white/15 sm:block" />
           <div>
             <p className="font-display text-4xl text-white">{SITE.claims.families}</p>
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-cyan/80">Families guided</p>
+            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-cyan">Families guided</p>
           </div>
           <div className="hidden h-12 w-px bg-white/15 sm:block" />
           <div>
             <p className="font-display text-4xl text-white">{SITE.claims.years}</p>
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-cyan/80">Years of practice</p>
+            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-cyan">Years of practice</p>
           </div>
         </div>
       </PageHero>
@@ -44,7 +44,7 @@ export default function TestimonialsPage() {
           ))}
         </div>
         <Reveal>
-          <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-mist/45">
+          <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-mist/70">
             Individual experiences vary. Astrology and Vastu offer guidance, not guaranteed results.
           </p>
         </Reveal>

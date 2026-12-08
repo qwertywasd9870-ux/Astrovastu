@@ -65,11 +65,11 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
           ✓
         </div>
         <h3 className="mt-5 font-display text-3xl text-white">Request received, {name.split(" ")[0]}</h3>
-        <p className="mt-2 text-sm text-mist/70">
+        <p className="mt-2 text-sm text-mist/88">
           Booking reference <span className="font-semibold text-cyan">#SAV-{result.id}</span> · {result.service} ·{" "}
           {formatINR(result.amount)}
         </p>
-        <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-mist/70">
+        <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-mist/88">
           Tap below to confirm your slot on WhatsApp. After confirmation, pay via UPI / Google Pay to{" "}
           <span className="text-white">{SITE.payment.upiNumber}</span> and share the screenshot.
         </p>
@@ -151,7 +151,7 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
               }`}
             >
               <span className="block text-sm font-semibold text-white">{t}</span>
-              <span className="block text-xs text-mist/60">{s}</span>
+              <span className="block text-xs text-mist/80">{s}</span>
             </button>
           ))}
         </div>
@@ -210,7 +210,7 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
           <WhatsAppIcon className="h-5 w-5 text-[#25d366]" /> Or book on WhatsApp
         </a>
       </div>
-      <p className="mt-4 text-xs text-mist/45">
+      <p className="mt-4 text-xs text-mist/70">
         Your details are used only to arrange your consultation. Payment is requested after your slot is confirmed.
       </p>
     </form>

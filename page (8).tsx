@@ -33,8 +33,8 @@ export default function VastuTipsPage() {
               Featured · {featured.category}
             </span>
             <h2 className="relative mt-6 max-w-3xl font-display text-4xl leading-tight text-white md:text-6xl">{featured.title}</h2>
-            <p className="relative mt-5 max-w-2xl text-mist/70">{featured.description}</p>
-            <p className="relative mt-7 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-mist/50">
+            <p className="relative mt-5 max-w-2xl text-mist/88">{featured.description}</p>
+            <p className="relative mt-7 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-mist/72">
               {fmt(featured.date)} · {featured.readMinutes} min read
               <span className="text-cyan transition-transform group-hover:translate-x-1">Read →</span>
             </p>
@@ -49,8 +49,8 @@ export default function VastuTipsPage() {
                   {p.category}
                 </span>
                 <h3 className="mt-4 font-display text-[1.7rem] leading-tight text-white">{p.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-mist/65">{p.description}</p>
-                <p className="mt-6 flex items-center justify-between text-xs uppercase tracking-[0.18em] text-mist/45">
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-mist/84">{p.description}</p>
+                <p className="mt-6 flex items-center justify-between text-xs uppercase tracking-[0.18em] text-mist/70">
                   {fmt(p.date)} · {p.readMinutes} min
                   <span className="text-cyan transition-transform group-hover:translate-x-1">→</span>
                 </p>
@@ -71,9 +71,9 @@ export default function VastuTipsPage() {
           {DIRECTIONS.map((d, i) => (
             <Reveal key={d.dir} delay={(i % 4) * 80}>
               <div className="glass h-full rounded-2xl p-6">
-                <p className="text-[0.62rem] uppercase tracking-[0.22em] text-cyan/80">{d.ruler}</p>
+                <p className="text-[0.62rem] uppercase tracking-[0.22em] text-cyan">{d.ruler}</p>
                 <h3 className="mt-2 font-display text-2xl text-white">{d.dir}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mist/65">{d.tip}</p>
+                <p className="mt-2 text-sm leading-relaxed text-mist/84">{d.tip}</p>
               </div>
             </Reveal>
           ))}

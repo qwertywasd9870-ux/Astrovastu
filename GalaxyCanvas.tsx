@@ -4,39 +4,69 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, type ReactNode, useEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { Galaxy, Nebulae, Stars } from "./particles";
-import { Kundli, Mandala, Orrery, Zodiac } from "./objects";
+import { Dust, GALAXY_ROTATION, Galaxy, Nebulae, Stars } from "./particles";
+import { Orrery } from "./objects";
+import { journey, rangeFor } from "./journey";
 
 /**
- * Scroll-driven flight path. `u` (0..1) is the position along the cosmic journey:
- *   0.00  Hero            : Navagraha orrery with the galaxy behind
- *   0.15  Benefits        : passing the orrery
- *   0.45  Services        : flying through the spiral galaxy
- *   0.62  Vastu           : the Vastu Purusha Mandala
- *   0.82  Testimonials    : zodiac armillary
- *   1.00  Booking         : Kundli chart
- * Each route owns a segment of that journey, so navigating between pages
- * produces a smooth cinematic fly-through.
+ * ONE galaxy, one continuous dive.
+ *
+ *   u = 0.00  hero: the whole spiral hangs in the distance, Navagraha orrery close by
+ *   u = 0.15  we sweep past the orrery and head for the rim
+ *   u = 0.35  crossing the outer halo, the spiral arms swell on screen
+ *   u = 0.60  inside the disc: dust lanes and star clusters stream past
+ *   u = 1.00  deep in the inner disc, the glowing core ahead
+ *
+ * The galaxy never moves; only the camera does, so scrolling reads as a true zoom.
  */
-const ROUTE_RANGE: Record<string, [number, number]> = {
-  "/": [0, 1],
-  "/about": [0.68, 0.9],
-  "/services": [0.08, 0.36],
-  "/vastu-tips": [0.5, 0.68],
-  "/testimonials": [0.3, 0.5],
-  "/faq": [0.84, 0.98],
-  "/contact": [0.9, 1],
-};
 
-function rangeFor(path: string): [number, number] {
-  if (ROUTE_RANGE[path]) return ROUTE_RANGE[path];
-  const key = Object.keys(ROUTE_RANGE).find((k) => k !== "/" && path.startsWith(k));
-  return key ? ROUTE_RANGE[key] : [0, 1];
+const GALAXY_RADIUS = 26;
+const galaxyPos = (sx: number): [number, number, number] => [5 * sx, 0, -40];
+
+function buildPath(sx: number) {
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3(...galaxyPos(sx)),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(...GALAXY_ROTATION)),
+    new THREE.Vector3(1, 1, 1),
+  );
+  const L = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(m);
+
+  const eye = new THREE.CatmullRomCurve3(
+    [
+      new THREE.Vector3(0, 1.5, 18), // hero
+      new THREE.Vector3(-3.8 * sx, 2.4, 6), // sweep past the orrery
+      new THREE.Vector3(-1.5 * sx, 3.2, -8),
+      new THREE.Vector3(5 * sx, 4.5, -20), // above the near rim of the disc
+      L(14, 2.2, 6), // plunge into the outer arm
+      L(10, 1.0, 2.5),
+      L(7, 0.4, 3),
+      L(5, 0.2, 2), // deep in the inner disc
+    ],
+    false,
+    "centripetal",
+  );
+
+  const core = L(0, 0, 0);
+  const look = new THREE.CatmullRomCurve3(
+    [
+      new THREE.Vector3(0, 0.8, -2),
+      new THREE.Vector3(-0.5, 0.6, -18),
+      core.clone().add(new THREE.Vector3(-1, 3, 6)),
+      core.clone().add(new THREE.Vector3(0, 0, 0)),
+      L(-2, 0, -4),
+      L(-3.5, 0.2, -2),
+    ],
+    false,
+    "centripetal",
+  );
+  return { eye, look };
 }
 
-function Rig({ range, motion }: { range: React.RefObject<[number, number]>; motion: React.RefObject<number> }) {
+function Rig({ range, motion, sx }: { range: React.RefObject<[number, number]>; motion: React.RefObject<number>; sx: number }) {
   const { camera, size } = useThree();
-  const st = useRef({ u: 0, px: 0, py: 0, tx: 0, ty: 0 });
+  const st = useRef({ u: 0, px: 0, py: 0, tx: 0, ty: 0, fov: 55 });
+  const path = useMemo(() => buildPath(sx), [sx]);
+  const pos = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
 
   useEffect(() => {
@@ -48,26 +78,48 @@ function Rig({ range, motion }: { range: React.RefObject<[number, number]>; moti
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
-  useFrame((_, dt) => {
+  useFrame((_, rawDt) => {
     const s = st.current;
+    const dt = Math.min(rawDt, 0.05);
     const el = document.documentElement;
     const max = Math.max(1, el.scrollHeight - window.innerHeight);
     const p = THREE.MathUtils.clamp(window.scrollY / max, 0, 1);
     const [a, b] = range.current;
     const target = a + (b - a) * p;
-    s.u = THREE.MathUtils.damp(s.u, target, 2.4, Math.min(dt, 0.05));
+
+    const prev = s.u;
+    s.u = THREE.MathUtils.damp(s.u, target, 2.6, dt);
     s.px = THREE.MathUtils.damp(s.px, s.tx, 2, dt);
     s.py = THREE.MathUtils.damp(s.py, s.ty, 2, dt);
+    journey.u = s.u;
 
-    const u = s.u;
+    const u = THREE.MathUtils.clamp(s.u, 0, 1);
+    // ease so the opening feels slow & majestic, the dive accelerates, the arrival settles
+    const t = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+
+    path.eye.getPoint(t, pos);
+    path.look.getPoint(t, look);
+
     const narrow = Math.min(1, size.width / size.height);
-    const z = 18 - 123 * u;
-    const x = (-Math.sin(u * 7) * 2.5 + s.px * 0.9) * narrow;
-    const y = 1.5 + Math.sin(u * 5 + 1) * 1.0 + s.py * 0.5;
-    camera.position.set(x, y, z);
-    look.set(x * 0.3 - s.px * 0.5, y * 0.55, z - 20);
+    const inside = THREE.MathUtils.smoothstep(u, 0.3, 0.8);
+    const par = (1 - inside * 0.5) * (motion.current ?? 1);
+    pos.x += s.px * 0.9 * narrow * par;
+    pos.y += s.py * 0.5 * par;
+    look.x -= s.px * 0.5 * par;
+
+    camera.position.copy(pos);
     camera.lookAt(look);
-    camera.rotateZ(Math.sin(u * 4) * 0.04 - s.px * 0.015 * (motion.current ?? 1));
+    camera.rotateZ(Math.sin(u * 3.4) * 0.11 * (motion.current ?? 1) - s.px * 0.015 * par);
+
+    // speed-driven FOV kick = the feeling of warp when you scroll quickly
+    const vel = Math.abs(s.u - prev) / Math.max(dt, 0.001);
+    const fovTarget = 55 + Math.min(vel * 90, 16) * (motion.current ?? 1) + inside * 6;
+    s.fov = THREE.MathUtils.damp(s.fov, fovTarget, 4, dt);
+    const cam = camera as THREE.PerspectiveCamera;
+    if (Math.abs(cam.fov - s.fov) > 0.01) {
+      cam.fov = s.fov;
+      cam.updateProjectionMatrix();
+    }
   });
   return null;
 }
@@ -92,26 +144,21 @@ function Scene({ motion }: { motion: React.RefObject<number> }) {
   const { size } = useThree();
   const mobile = size.width < 768;
   const sx = mobile ? 0.42 : 1;
+  const gp = galaxyPos(sx);
 
   return (
     <>
       <color attach="background" args={["#03020c"]} />
       <ambientLight intensity={0.45} />
-      <Rig range={range} motion={motion} />
-      <Stars count={mobile ? 2600 : 5200} motion={motion} />
+      <Rig range={range} motion={motion} sx={sx} />
+      <Stars count={mobile ? 3000 : 6500} motion={motion} />
       <Nebulae />
-      <Galaxy count={mobile ? 26000 : 62000} position={[5 * sx, 0, -40]} radius={26} motion={motion} />
+      <Galaxy count={mobile ? 26000 : 62000} position={gp} radius={GALAXY_RADIUS} motion={motion} />
+      {/* denser inner population so the interior feels alive when we arrive */}
+      <Galaxy count={mobile ? 9000 : 26000} position={gp} radius={15} motion={motion} glow={false} size={2.6} fadeIn />
+      <Dust count={mobile ? 160 : 320} position={gp} radius={GALAXY_RADIUS - 3} motion={motion} />
       <Range z={0} ahead={30} behind={34}>
         <Orrery position={[4.8 * sx, 0.4, 0]} motion={motion} />
-      </Range>
-      <Range z={-60}>
-        <Mandala position={[-5.5 * sx, 0, -60]} motion={motion} />
-      </Range>
-      <Range z={-84}>
-        <Zodiac position={[6.5 * sx, 0.5, -84]} motion={motion} />
-      </Range>
-      <Range z={-106} behind={60}>
-        <Kundli position={[-6 * sx, 0, -106]} motion={motion} />
       </Range>
     </>
   );

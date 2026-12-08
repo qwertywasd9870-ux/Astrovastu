@@ -58,16 +58,16 @@ export default function Navbar() {
       >
         <div
           className={`mx-auto flex max-w-7xl items-center justify-between rounded-full px-4 py-2 transition-all duration-500 md:px-6 ${
-            scrolled ? "glass !bg-[#070518]/85 mx-3 md:mx-auto" : "mx-3 md:mx-auto"
+            scrolled ? "glass glass-strong mx-3 md:mx-auto" : "mx-3 md:mx-auto"
           }`}
         >
           <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)} aria-label="Shree AstroVastu home">
             <LogoMark />
             <span className="leading-none">
-              <span className="block font-display text-[1.35rem] font-semibold tracking-wide text-white">
+              <span className="block font-display text-[1.3rem] font-bold tracking-tight text-white">
                 Shree <span className="text-gradient">AstroVastu</span>
               </span>
-              <span className="mt-1 block text-[0.58rem] uppercase tracking-[0.34em] text-cyan/80">
+              <span className="mt-1 block text-[0.58rem] uppercase tracking-[0.34em] text-cyan">
                 {SITE.tagline}
               </span>
             </span>
@@ -78,13 +78,13 @@ export default function Navbar() {
               <Link
                 key={n.href}
                 href={n.href}
-                className={`relative rounded-full px-3.5 py-2 text-[0.82rem] font-medium tracking-wide transition-colors ${
-                  isActive(n.href) ? "text-white" : "text-mist/70 hover:text-white"
+                className={`relative rounded-full px-3.5 py-2 text-[0.9rem] font-semibold tracking-wide transition-colors ${
+                  isActive(n.href) ? "text-white [text-shadow:0_0_18px_rgba(46,230,255,.9)]" : "text-mist/88 hover:text-white"
                 }`}
               >
                 {n.label}
                 {isActive(n.href) && (
-                  <span className="absolute inset-x-3.5 -bottom-0.5 h-px bg-gradient-to-r from-cyan via-sky to-violet" />
+                  <span className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-cyan via-sky to-violet shadow-[0_0_10px_rgba(46,230,255,.9)]" />
                 )}
               </Link>
             ))}
@@ -135,7 +135,7 @@ export default function Navbar() {
               href={n.href}
               onClick={() => setOpen(false)}
               style={{ transitionDelay: open ? `${i * 50}ms` : "0ms" }}
-              className={`font-display text-4xl transition-all duration-500 ${
+              className={`font-display text-4xl font-semibold transition-all duration-500 ${
                 open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
               } ${isActive(n.href) ? "text-gradient" : "text-white/85"}`}
             >
@@ -146,7 +146,7 @@ export default function Navbar() {
         <Link href="/contact#book" onClick={() => setOpen(false)} className="btn btn-primary mt-8 self-start">
           Book Consultation
         </Link>
-        <p className="mt-6 text-sm text-mist/60">{SITE.phoneDisplay} · Alkapuri, Vadodara</p>
+        <p className="mt-6 text-sm text-mist/80">{SITE.phoneDisplay} · Alkapuri, Vadodara</p>
       </div>
     </>
   );

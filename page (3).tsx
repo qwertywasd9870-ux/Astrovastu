@@ -41,13 +41,13 @@ export default function FaqPage() {
                     +
                   </span>
                 </summary>
-                <p className="px-5 pb-5 text-[0.95rem] leading-relaxed text-mist/75 md:px-6">{f.a}</p>
+                <p className="px-5 pb-5 text-[0.95rem] leading-relaxed text-mist/90 md:px-6">{f.a}</p>
               </details>
             </Reveal>
           ))}
         </div>
         <Reveal>
-          <p className="mt-10 text-center text-sm text-mist/60">
+          <p className="mt-10 text-center text-sm text-mist/80">
             Still have a question?{" "}
             <a href={whatsappLink("Namaste, I have a question before booking.")} target="_blank" rel="noopener noreferrer" className="text-cyan underline-offset-4 hover:underline">
               Message us on WhatsApp

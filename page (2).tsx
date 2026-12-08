@@ -30,9 +30,9 @@ export default function ContactPage() {
         <div className="grid gap-5 md:grid-cols-3">
           <Reveal>
             <a href={`tel:${SITE.phoneTel}`} className="glass glass-hover block h-full rounded-3xl p-7">
-              <p className="text-[0.65rem] uppercase tracking-[0.25em] text-cyan/80">Call</p>
+              <p className="text-[0.65rem] uppercase tracking-[0.25em] text-cyan">Call</p>
               <p className="mt-3 font-display text-3xl text-white">{SITE.phoneDisplay}</p>
-              <p className="mt-2 text-sm text-mist/60">Tap to call during consultation hours.</p>
+              <p className="mt-2 text-sm text-mist/80">Tap to call during consultation hours.</p>
             </a>
           </Reveal>
           <Reveal delay={100}>
@@ -41,14 +41,14 @@ export default function ContactPage() {
                 <WhatsAppIcon className="h-4 w-4" /> WhatsApp
               </p>
               <p className="mt-3 font-display text-3xl text-white">Chat with us</p>
-              <p className="mt-2 text-sm text-mist/60">Fastest way to book, reschedule or ask a question.</p>
+              <p className="mt-2 text-sm text-mist/80">Fastest way to book, reschedule or ask a question.</p>
             </a>
           </Reveal>
           <Reveal delay={200}>
             <a href={mapLink} target="_blank" rel="noopener noreferrer" className="glass glass-hover block h-full rounded-3xl p-7">
               <p className="text-[0.65rem] uppercase tracking-[0.25em] text-lilac">Visit</p>
               <p className="mt-3 font-display text-3xl text-white">{SITE.address.line1}</p>
-              <p className="mt-2 text-sm text-mist/60">
+              <p className="mt-2 text-sm text-mist/80">
                 {SITE.address.area}, {SITE.address.city}, {SITE.address.state}. Open in Maps →
               </p>
             </a>
@@ -67,7 +67,7 @@ export default function ContactPage() {
                     <li key={h.day} className="border-b border-white/10 pb-4 last:border-0 last:pb-0">
                       <p className="font-display text-2xl text-white">{h.day}</p>
                       <p className="text-cyan">{h.time}</p>
-                      <p className="text-xs text-mist/55">{h.note}</p>
+                      <p className="text-xs text-mist/76">{h.note}</p>
                     </li>
                   ))}
                 </ul>
@@ -95,7 +95,7 @@ export default function ContactPage() {
               allowFullScreen
             />
           </div>
-          <p className="mt-4 text-center text-sm text-mist/60">
+          <p className="mt-4 text-center text-sm text-mist/80">
             {SITE.address.full} ·{" "}
             <a href={mapLink} target="_blank" rel="noopener noreferrer" className="text-cyan underline-offset-4 hover:underline">
               Get directions

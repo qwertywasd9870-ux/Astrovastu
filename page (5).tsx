@@ -54,7 +54,7 @@ export default function ServicesPage() {
           <div className="glass mt-12 overflow-hidden rounded-3xl">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/10 text-[0.68rem] uppercase tracking-[0.2em] text-cyan/80">
+                <tr className="border-b border-white/10 text-[0.68rem] uppercase tracking-[0.2em] text-cyan">
                   <th className="px-6 py-4 font-semibold">Service</th>
                   <th className="hidden px-6 py-4 font-semibold sm:table-cell">Duration</th>
                   <th className="px-6 py-4 text-right font-semibold">Fee</th>
@@ -64,7 +64,7 @@ export default function ServicesPage() {
                 {SERVICES.map((s) => (
                   <tr key={s.slug} className="border-b border-white/5 last:border-0">
                     <td className="px-6 py-4 font-medium text-white">{s.name}</td>
-                    <td className="hidden px-6 py-4 text-mist/65 sm:table-cell">{s.duration}</td>
+                    <td className="hidden px-6 py-4 text-mist/84 sm:table-cell">{s.duration}</td>
                     <td className="px-6 py-4 text-right font-display text-xl text-white">{formatINR(s.price)}</td>
                   </tr>
                 ))}
@@ -87,7 +87,7 @@ export default function ServicesPage() {
             <div className="glass h-full rounded-3xl p-8">
               <p className="font-display text-4xl text-cyan">◎</p>
               <h3 className="mt-4 font-display text-3xl text-white">Online consultation</h3>
-              <p className="mt-3 text-sm leading-relaxed text-mist/70">
+              <p className="mt-3 text-sm leading-relaxed text-mist/88">
                 Video or phone call from anywhere in India or abroad. Share your birth details and floor plans on WhatsApp
                 ahead of time. Available every day, including Sundays.
               </p>
@@ -98,7 +98,7 @@ export default function ServicesPage() {
             <div className="glass h-full rounded-3xl p-8">
               <p className="font-display text-4xl text-violet">⌂</p>
               <h3 className="mt-4 font-display text-3xl text-white">In-person at Alkapuri</h3>
-              <p className="mt-3 text-sm leading-relaxed text-mist/70">
+              <p className="mt-3 text-sm leading-relaxed text-mist/88">
                 Meet at {SITE.address.full}. Bring your birth details and, for Vastu, a printed floor plan or photographs of
                 the space.
               </p>
@@ -116,7 +116,7 @@ export default function ServicesPage() {
           <div className="glass rounded-3xl p-8">
             <p className="eyebrow !text-[0.62rem]">What to prepare</p>
             <h3 className="mt-3 font-display text-3xl text-white">Before your session</h3>
-            <ul className="mt-6 space-y-4 text-sm leading-relaxed text-mist/75">
+            <ul className="mt-6 space-y-4 text-sm leading-relaxed text-mist/90">
               <li className="flex gap-3"><span className="text-cyan">✦</span>Exact date, time and place of birth (for each person, if matching).</li>
               <li className="flex gap-3"><span className="text-cyan">✦</span>For Vastu: a floor plan with the north direction marked, or clear photographs.</li>
               <li className="flex gap-3"><span className="text-cyan">✦</span>A short list of the questions that matter most to you.</li>

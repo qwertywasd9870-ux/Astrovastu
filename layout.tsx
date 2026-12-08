@@ -1,18 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Instrument_Serif, Manrope, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import GalaxyBackground from "@/components/three/GalaxyBackground";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import JourneyHUD from "@/components/JourneyHUD";
 import { SITE } from "@/lib/site";
 
-const display = Cormorant_Garamond({
+const display = Space_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  variable: "--font-grotesk",
+  display: "swap",
+});
+const accent = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-instrument",
   display: "swap",
 });
 const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
@@ -110,7 +117,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${accent.variable} ${sans.variable}`}>
       <head>
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important;filter:none!important}`}</style>
@@ -119,6 +126,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <GalaxyBackground />
+        <JourneyHUD />
         <Navbar />
         <div className="relative z-10 flex min-h-screen flex-col">
           <main className="flex-1">{children}</main>
