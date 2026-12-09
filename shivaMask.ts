@@ -6,7 +6,7 @@
  * Vasuki, the tripundra) that is laid on top as beads and hairlines.
  *
  * Design space is 1100 × 1150, y pointing down, figure centred on x = 512, trishula on x = 985.
- * The pose and every skeleton star (see STAR_DEFS in mahadevaShape) are unchanged; this only adds anatomy and
+ * The pose is unchanged; the head (face, ears, topknot and wind-tossed jata) was redrawn to read unmistakably as Shiva.
  * iconography: jata topknot, wind-tossed locks, gap-lit face, snake collar, mudra hands, dhoti folds, a full trishula.
  */
 
@@ -93,17 +93,6 @@ function cut(g: Ctx, B: Bez, w: number) {
   sweep(g, B, () => w, { erase: true });
 }
 
-function cutArc(g: Ctx, x: number, y: number, rx: number, ry: number, w: number, a0 = 0, a1 = Math.PI) {
-  g.save();
-  g.globalCompositeOperation = "destination-out";
-  g.lineWidth = w;
-  g.lineCap = "round";
-  g.beginPath();
-  g.ellipse(x, y, rx, ry, 0, a0, a1);
-  g.stroke();
-  g.restore();
-}
-
 /* ------------------------------------------------------------------ */
 /* Anatomy (shared by the mask and the ornaments so they always line up) */
 /* ------------------------------------------------------------------ */
@@ -118,21 +107,136 @@ const foreArm = (m: number): Bez => [
 const upperW = tap(72, 56, 16);
 const foreW = (t: number) => lerp(60, 38, t) + 9 * Math.sin(Math.PI * Math.min(1, t * 1.35));
 
-/** wind-tossed jata: [start, c1, c2, end, width at the root, width at the tip] */
-const LOCKS: [P, P, P, P, number, number][] = [
-  // towards the Ganga side, the left
-  [[490, 236], [400, 214], [330, 284], [226, 290], 54, 3],
-  [[486, 264], [390, 272], [318, 352], [200, 376], 56, 3],
-  [[484, 298], [400, 332], [350, 422], [262, 472], 50, 3],
-  [[490, 222], [430, 160], [340, 170], [246, 196], 34, 2],
-  [[480, 332], [420, 392], [430, 452], [350, 542], 40, 3],
-  // and the right
-  [[534, 236], [624, 214], [694, 284], [798, 290], 52, 3],
-  [[538, 264], [634, 274], [706, 354], [824, 378], 54, 3],
-  [[540, 298], [624, 332], [674, 422], [762, 480], 48, 3],
-  [[540, 300], [664, 322], [760, 306], [880, 352], 26, 2],
-  [[544, 332], [606, 392], [596, 452], [672, 542], 38, 3],
+/* ---- head: jata, face and ears (shared by the mask and the ornaments so they always line up) ---- */
+
+/** a tapering brush stroke that runs through a list of points on a smooth (Catmull-Rom) spline */
+type Lock = { pts: P[]; w0: number; w1: number };
+const lock = (w0: number, w1: number, ...pts: P[]): Lock => ({ pts, w0, w1 });
+const lockW = (L: Lock) => (t: number) => L.w1 + (L.w0 - L.w1) * Math.pow(1 - t, 0.85) * (1 + 0.16 * Math.sin(Math.PI * Math.min(1, t * 1.6)));
+
+function spline(pts: P[], per = 40): { p: P; t: number }[] {
+  const n = pts.length - 1;
+  const out: { p: P; t: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(n, i + 2)];
+    for (let k = 0; k < per; k++) {
+      const u = k / per;
+      const u2 = u * u;
+      const u3 = u2 * u;
+      const f = (a: number, b: number, c: number, d: number) =>
+        0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+      out.push({ p: [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])], t: (i + u) / n });
+    }
+  }
+  out.push({ p: pts[n], t: 1 });
+  return out;
+}
+
+/** a path running alongside a lock, `off` being a fraction of its local width (sign: which edge) */
+function lockEdge(L: Lock, t0: number, t1: number, off: number, per = 16): P[] {
+  const s = spline(L.pts, per);
+  const w = lockW(L);
+  const out: P[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const { p, t } = s[i];
+    if (t < t0 || t > t1) continue;
+    const a = s[Math.max(0, i - 1)].p;
+    const b = s[Math.min(s.length - 1, i + 1)].p;
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const k = off * w(t);
+    out.push([p[0] - ((b[1] - a[1]) / l) * k, p[1] + ((b[0] - a[0]) / l) * k]);
+  }
+  return out;
+}
+
+/** the upper edge of a lock, whichever way it flows */
+const topEdge = (L: Lock) => (L.pts[L.pts.length - 1][0] > L.pts[0][0] ? -0.3 : 0.3);
+
+function ribbon(g: Ctx, L: Lock, erase = false) {
+  const w = lockW(L);
+  g.save();
+  g.globalCompositeOperation = erase ? "destination-out" : "source-over";
+  for (const { p, t } of spline(L.pts, 44)) {
+    g.beginPath();
+    g.arc(p[0], p[1], Math.max(0.6, w(t) / 2), 0, TAU);
+    g.fill();
+  }
+  g.restore();
+}
+
+/** thin gap running down the middle of a lock: reads as two matted strands twisted together */
+function strandGap(g: Ctx, L: Lock, t0: number, t1: number, off: number, width: number) {
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  for (const [x, y] of lockEdge(L, t0, t1, off, 30)) {
+    g.beginPath();
+    g.arc(x, y, width / 2, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+}
+
+/** the long jata, tossed by a wind that blows towards the trishula */
+const HAIR_R: Lock[] = [
+  lock(40, 2, [540, 216], [604, 180], [668, 184], [726, 220], [784, 222], [838, 194], [878, 202]),
+  lock(46, 2, [552, 250], [618, 234], [680, 258], [738, 298], [798, 298], [848, 270], [880, 276]),
+  lock(46, 2, [570, 286], [630, 290], [688, 324], [736, 368], [794, 382], [838, 364], [860, 336]),
+  lock(42, 2, [576, 322], [624, 340], [668, 382], [710, 432], [766, 454], [810, 436], [828, 406]),
+  lock(38, 2, [566, 352], [606, 384], [642, 432], [680, 488], [732, 520], [776, 510], [792, 480]),
 ];
+/** loose wisps that feather the ends of the heavy locks */
+const WISPS: Lock[] = [
+  lock(16, 1, [610, 204], [662, 150], [722, 134], [774, 148], [816, 136]),
+  lock(14, 1, [640, 236], [700, 224], [752, 248], [802, 244], [842, 222]),
+  lock(12, 1, [700, 308], [752, 332], [806, 334], [848, 318]),
+  lock(12, 1, [664, 418], [706, 452], [754, 470], [798, 462]),
+  lock(18, 1, [484, 200], [440, 168], [394, 160], [352, 176], [322, 206], [310, 246]),
+];
+/** towards the Ganga side: shorter, falling and swaying over the shoulder */
+const HAIR_L: Lock[] = [
+  lock(36, 2, [480, 222], [428, 206], [378, 224], [340, 262], [316, 306], [312, 352], [290, 390]),
+  lock(40, 2, [466, 262], [416, 270], [376, 306], [352, 352], [350, 402], [330, 446]),
+  lock(38, 2, [456, 300], [414, 326], [392, 372], [392, 420], [372, 462], [344, 488]),
+];
+const MAIN_LOCKS = [...HAIR_R, ...HAIR_L];
+
+/** the jatamukuta: strands wound up into a topknot */
+const BUN: Lock[] = [
+  lock(34, 16, [462, 200], [452, 160], [470, 120], [500, 94]),
+  lock(34, 16, [562, 200], [572, 160], [554, 120], [524, 94]),
+  lock(30, 14, [490, 204], [480, 166], [494, 128], [510, 98]),
+  lock(30, 14, [534, 204], [544, 166], [530, 128], [514, 98]),
+];
+/** (y, half-width) of each twist of the knot */
+const BUN_BANDS: [number, number][] = [
+  [114, 27],
+  [139, 38],
+  [164, 46],
+  [189, 52],
+];
+const bunTwist = (y: number, hw: number): Bez => [
+  [CX - hw, y + 11],
+  [CX - hw / 3, y + 16],
+  [CX + hw / 3, y + 3],
+  [CX + hw, y - 12],
+];
+
+/** the face: forehead, temples, jaw and chin, then every feature as a gap */
+const hairline = (m: number): Bez => [[CX, 214], [CX + m * 28, 205], [CX + m * 55, 222], [CX + m * 57, 258]];
+const jaw = (m: number): Bez => [[CX + m * 57, 258], [CX + m * 67, 304], [CX + m * 60, 352], [CX + m * 14, 396]];
+const brow = (m: number): Bez => [[CX + m * 10, 289], [CX + m * 24, 278], [CX + m * 40, 275], [CX + m * 54, 284]];
+const eyelid = (m: number): Bez => q2c([CX + m * 12, 300], [CX + m * 30, 313], [CX + m * 47, 297]);
+const noseBridge = (m: number): Bez => [[CX + m * 9, 304], [CX + m * 10, 318], [CX + m * 14, 328], [CX + m * 19, 334]];
+const noseBase = (m: number): Bez => [[CX + m * 19, 334], [CX + m * 22, 345], [CX + m * 8, 350], [CX, 344]];
+const moustache = (m: number): Bez => [[CX + m * 3, 354], [CX + m * 14, 350], [CX + m * 25, 352], [CX + m * 31, 364]];
+const lips: Bez = [[CX - 17, 365], [CX - 8, 371], [CX + 8, 371], [CX + 17, 365]];
+const chinCrease: Bez = [[CX - 11, 383], [CX - 4, 388], [CX + 4, 388], [CX + 11, 383]];
+const chinShadow: Bez = [[CX - 33, 372], [CX - 22, 405], [CX + 22, 405], [CX + 33, 372]];
+const earRim = (m: number): Bez => [[CX + m * 62, 290], [CX + m * 84, 286], [CX + m * 86, 330], [CX + m * 68, 352]];
+const KUNDALA = { dx: 70, y: 367 };
 
 /** the hem of the dhoti and tiger-skin, streaming out along the ground */
 const HEM: [P, P, P, P, number, number][] = [
@@ -194,6 +298,67 @@ function hand(g: Ctx, m: number, pad: number, erase: boolean) {
     tap(17, 8),
     { pad, erase },
   );
+}
+
+function paintHair(g: Ctx) {
+  ell(g, 512, 240, 74, 82); // the skull under the hair
+  ell(g, 512, 192, 54, 30); // the gathered root of the knot
+  for (const L of [...HAIR_L, ...HAIR_R, ...WISPS]) ribbon(g, L);
+  ell(g, 512, 148, 44, 48);
+  for (const L of BUN) ribbon(g, L);
+  ell(g, 512, 106, 27, 28); // the crown of the knot
+  ell(g, 512, 88, 14, 12);
+  ell(g, 512, 80, 5, 7);
+}
+
+function paintFace(g: Ctx) {
+  for (const m of [-1, 1]) ell(g, CX + m * 71, 320, 12, 30, m * -0.14); // ears
+  g.beginPath();
+  g.moveTo(CX, 214);
+  for (const m of [1, -1]) {
+    const h = hairline(m);
+    const j = jaw(m);
+    if (m === 1) {
+      g.bezierCurveTo(h[1][0], h[1][1], h[2][0], h[2][1], h[3][0], h[3][1]);
+      g.bezierCurveTo(j[1][0], j[1][1], j[2][0], j[2][1], j[3][0], j[3][1]);
+      g.quadraticCurveTo(CX, 404, CX - 14, 396);
+    } else {
+      g.bezierCurveTo(j[2][0], j[2][1], j[1][0], j[1][1], j[0][0], j[0][1]);
+      g.bezierCurveTo(h[2][0], h[2][1], h[1][0], h[1][1], h[0][0], h[0][1]);
+    }
+  }
+  g.closePath();
+  g.fill();
+  g.fillRect(476, 360, 72, 92); // the neck
+}
+
+/** the light between forms: knot twists, hairline, brow, lids, nose, lips, ears and the strands of the locks */
+function carveHead(g: Ctx) {
+  for (const [y, hw] of BUN_BANDS) cut(g, bunTwist(y, hw), 5.5);
+  for (const L of MAIN_LOCKS) strandGap(g, L, 0.16, 0.6, 0.24, 4);
+
+  for (const m of [-1, 1]) {
+    cut(g, hairline(m), 6);
+    cut(g, jaw(m), 6);
+    cut(g, brow(m), 5);
+    cut(g, eyelid(m), 7);
+    cut(g, noseBridge(m), 4);
+    cut(g, noseBase(m), 4.5);
+    cut(g, moustache(m), 5);
+    cut(g, earRim(m), 5);
+    // kundala: a hoop hanging from the lobe, haloed by a gap
+    const ex = CX + m * KUNDALA.dx;
+    ell(g, ex, KUNDALA.y, 21, 23, 0, true);
+    g.save();
+    g.lineWidth = 7;
+    g.beginPath();
+    g.ellipse(ex, KUNDALA.y, 12, 14, 0, 0, TAU);
+    g.stroke();
+    g.restore();
+  }
+  cut(g, lips, 4.5);
+  cut(g, chinCrease, 3.5);
+  cut(g, chinShadow, 6);
 }
 
 export function paintShiva(g: Ctx, mk: MaskCanvasFactory) {
@@ -264,17 +429,9 @@ export function paintShiva(g: Ctx, mk: MaskCanvasFactory) {
     hand(g, m, 0, false);
   }
 
-  /* ---- head: jata mass, face, the great topknot ---- */
-  ell(g, 512, 296, 86, 100); // hair behind the face
-  ell(g, 512, 392, 112, 66); // jata draping behind the neck, into the shoulders
-  ell(g, 512, 350, 98, 70);
-  ell(g, 512, 300, 62, 70);
-  sweep(g, [[512, 306], [512, 330], [512, 350], [512, 374]], tap(122, 40)); // jaw
-  ell(g, 512, 208, 56, 62); // jatamukuta, stacked
-  ell(g, 512, 160, 40, 42);
-  ell(g, 512, 122, 19, 23);
-  ell(g, 512, 100, 7, 9);
-  for (const [a, b, c, d, w0, w1] of LOCKS) sweep(g, [a, b, c, d], tap(w0, w1, 14));
+  /* ---- head: jata and topknot first, then the face laid over them ---- */
+  paintHair(g);
+  paintFace(g);
 
   /* ---- Vasuki: two coils round the neck and a hooded head ---- */
   g.lineWidth = 15;
@@ -300,41 +457,27 @@ export function paintShiva(g: Ctx, mk: MaskCanvasFactory) {
   ell(g, 430, 388, 19, 27, 0.2);
   ell(g, 436, 365, 9, 11, 0.2);
 
-  /* ---- gaps that carve the face and crown out of the hair ---- */
-  for (const [y, rx] of [
-    [130, 22],
-    [154, 36],
-    [178, 48],
-    [202, 55],
-    [224, 57],
-  ] as const) {
-    cutArc(g, 512, y, rx, 9, 5.5);
-  }
-  for (const m of [-1, 1]) {
-    cut(g, [[CX + m * 58, 236], [CX + m * 70, 288], [CX + m * 62, 340], [CX + m * 28, 372]], 6);
-    // kundala: a hoop, haloed by a gap
-    const ex = CX + m * 68;
-    ell(g, ex, 356, 22, 24, 0, true);
-    g.save();
-    g.lineWidth = 7;
-    g.beginPath();
-    g.ellipse(ex, 356, 13, 15, 0, 0, TAU);
-    g.stroke();
-    g.restore();
-  }
+  carveHead(g);
 
-  /* ---- crescent moon on the jata, cut on its own layer so it doesn't bite into the hair ---- */
-  const mc = mk(140, 140);
-  const mg = mc.getContext("2d")!;
-  mg.fillStyle = "#fff";
-  mg.beginPath();
-  mg.arc(60, 70, 46, 0, TAU);
-  mg.fill();
-  mg.globalCompositeOperation = "destination-out";
-  mg.beginPath();
-  mg.arc(78, 58, 40, 0, TAU);
-  mg.fill();
-  g.drawImage(mc, 566, 118);
+  /* ---- crescent moon on the jata, with a thin halo of light cut around it so it stays legible against the hair ---- */
+  const crescent = (grow: number, erase: boolean) => {
+    const mc = mk(140, 140);
+    const mg = mc.getContext("2d")!;
+    mg.fillStyle = "#fff";
+    mg.beginPath();
+    mg.arc(60, 70, 46 + grow, 0, TAU);
+    mg.fill();
+    mg.globalCompositeOperation = "destination-out";
+    mg.beginPath();
+    mg.arc(78 + grow * 0.4, 58 - grow * 0.3, 40 - grow, 0, TAU);
+    mg.fill();
+    g.save();
+    g.globalCompositeOperation = erase ? "destination-out" : "source-over";
+    g.drawImage(mc, 566, 118);
+    g.restore();
+  };
+  crescent(6, true);
+  crescent(0, false);
 
   /* ---- trishula, damaru and the flowing cloth tied below the blades ---- */
   const X = 985;
@@ -415,21 +558,49 @@ export function ornaments(): Ornaments {
     }
   };
 
-  // tripundra: three ash lines across the brow
+  // the third eye: a vertical almond, with the tripundra's three ash lines drawn out to either side of it
+  poly(q2c([CX, 236], [CX + 11, 252], [CX, 270]), 8, "#ffffff");
+  poly(q2c([CX, 236], [CX - 11, 252], [CX, 270]), 8, "#ffffff");
+  beads.push({ x: CX, y: 253, size: 0.36, color: "#ffffff" });
   for (const [y, hw] of [
-    [236, 34],
-    [247, 31],
-    [258, 28],
+    [237, 38],
+    [248, 35],
+    [259, 32],
   ] as const) {
-    lines.push({ pts: [[CX - hw, y], [CX - hw / 2, y - 1.2], [CX, y - 1.8], [CX + hw / 2, y - 1.2], [CX + hw, y]], color: "#e8fbff" });
+    for (const m of [-1, 1]) {
+      lines.push({
+        pts: [[CX + m * 14, y], [CX + m * (14 + (hw - 14) / 2), y - 1.4], [CX + m * hw, y + 0.6]],
+        color: "#e8fbff",
+      });
+    }
   }
-  // closed, meditating eyes
+
+  // the face, drawn in light along its gaps: brows, closed meditating eyes, nose, moustache, lips, jaw
   for (const m of [-1, 1]) {
-    poly(q2c([CX + m * 14, 300], [CX + m * 30, 311], [CX + m * 46, 299]), 6, "#bff6ff");
+    poly(brow(m), 10, "#8fd8ff");
+    poly(eyelid(m), 10, "#bff6ff");
+    along(eyelid(m), 7, 0.2, "#e8fbff", 0.08, 0.92);
+    poly(noseBridge(m), 6, "#7fc4e6");
+    poly(noseBase(m), 8, "#a8ecff");
+    poly(moustache(m), 8, "#a8ecff");
+    poly(jaw(m), 14, "#4a86b3");
+    poly(hairline(m), 10, "#4a86b3");
+    poly(earRim(m), 8, "#7fc4e6");
+  }
+  poly(lips, 8, "#d8f6ff");
+  along(lips, 6, 0.2, "#ffffff", 0.1, 0.9);
+  poly(chinCrease, 5, "#8fd8ff");
+  poly(chinShadow, 12, "#6fb4dc");
+
+  // the coiled topknot, and rim-light running along the upper edge of the locks
+  for (const [y, hw] of BUN_BANDS) poly(bunTwist(y, hw), 10, "#9fe6ff");
+  for (const L of [...MAIN_LOCKS, ...WISPS]) {
+    const e = lockEdge(L, 0.12, 0.96, topEdge(L), 6);
+    if (e.length > 3) lines.push({ pts: e, color: L.w0 > 20 ? "#9fe6ff" : "#c9f3ff" });
   }
 
   // kundala
-  for (const m of [-1, 1]) ringOf(CX + m * 68, 356, 13, 15, 14, 0.34, "#e8fbff");
+  for (const m of [-1, 1]) ringOf(CX + m * KUNDALA.dx, KUNDALA.y, 12, 14, 14, 0.34, "#e8fbff");
 
   // Vasuki: the bright belly of each coil, and his eyes
   for (const [y, rx, ry, color] of [

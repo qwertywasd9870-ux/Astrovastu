@@ -22,7 +22,7 @@ const BASE = 1005;
 export const wx = (x: number) => (x - CX) * SCALE;
 export const wy = (y: number) => (BASE - y) * SCALE;
 
-const EYE: [number, number] = [512, 262];
+const EYE: [number, number] = [512, 253];
 /** distance (design px) at which the "awakening" has reached the farthest point */
 const REACH = 900;
 
@@ -117,11 +117,11 @@ function drawMask(): ImageData {
 type StarDef = [id: string, x: number, y: number, size: number, color: string];
 
 const STAR_DEFS: StarDef[] = [
-  ["eye", 512, 262, 3.3, "#ffffff"],
+  ["eye", 512, 253, 3.3, "#ffffff"],
   ["crown", 512, 136, 2.3, "#cdf7ff"],
   ["moonA", 596, 152, 1.7, "#e4daff"],
   ["moonB", 640, 212, 1.5, "#e4daff"],
-  ["chin", 512, 376, 1.5, "#a8ecff"],
+  ["chin", 512, 398, 1.5, "#a8ecff"],
   ["neck", 512, 446, 1.4, "#a8ecff"],
   ["shL", 348, 482, 2.0, "#8fd8ff"],
   ["shR", 676, 482, 2.0, "#8fd8ff"],
@@ -136,12 +136,12 @@ const STAR_DEFS: StarDef[] = [
   ["footL", 272, 986, 1.5, "#b4a2ff"],
   ["footR", 752, 986, 1.5, "#b4a2ff"],
   ["seat", 512, 1006, 1.9, "#c9b8ff"],
-  ["jataL", 214, 292, 1.3, "#bff6ff"],
-  ["jataR", 806, 292, 1.3, "#bff6ff"],
-  ["jataL2", 204, 378, 1.0, "#a8ecff"],
-  ["jataR2", 826, 380, 1.0, "#a8ecff"],
-  ["kunL", 444, 356, 1.0, "#ffffff"],
-  ["kunR", 580, 356, 1.0, "#ffffff"],
+  ["jataL", 292, 390, 1.3, "#bff6ff"],
+  ["jataR", 840, 296, 1.3, "#bff6ff"],
+  ["jataL2", 344, 488, 1.0, "#a8ecff"],
+  ["jataR2", 826, 404, 1.0, "#a8ecff"],
+  ["kunL", 442, 367, 1.0, "#ffffff"],
+  ["kunR", 582, 367, 1.0, "#ffffff"],
   ["triBase", 985, 1042, 1.4, "#b4a2ff"],
   ["triMid", 985, 690, 1.2, "#9db8ff"],
   ["triDam", 985, 436, 1.3, "#8fd8ff"],
@@ -155,7 +155,6 @@ const EDGE_DEFS: [string, string][] = [
   ["crown", "eye"],
   ["crown", "moonA"],
   ["moonA", "moonB"],
-  ["eye", "chin"],
   ["chin", "neck"],
   ["neck", "shL"],
   ["neck", "shR"],
