@@ -66,11 +66,13 @@ export default function PostPage({ slug }: { slug: string }) {
         </div>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/contact#book" className="btn btn-primary">
-            Book a consultation
-          </Link>
-          <a href={whatsappLink(`Namaste, I read your article "${post.title}" and have a question.`)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            Ask on WhatsApp
+          <a
+            href={whatsappLink(`Namaste Priti ji, I read your article "${post.title}" and would like to book a consultation.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+          >
+            Book Consultation
           </a>
         </div>
 

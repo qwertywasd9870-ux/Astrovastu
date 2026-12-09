@@ -2,7 +2,7 @@
 import Reveal from "@/components/Reveal";
 import PaymentInfo from "@/components/PaymentInfo";
 import { CtaBand, PageHero, SectionHead, ServiceCard } from "@/components/ui";
-import { SERVICES, SITE, formatINR, whatsappLink } from "@/lib/site";
+import { SERVICES, SITE, formatINR } from "@/lib/site";
 
 const servicesLd = {
   "@context": "https://schema.org",
@@ -115,9 +115,6 @@ export default function ServicesPage() {
               <li className="flex gap-3"><span className="text-cyan">✦</span>A short list of the questions that matter most to you.</li>
               <li className="flex gap-3"><span className="text-cyan">✦</span>A quiet space and stable internet for online sessions.</li>
             </ul>
-            <a href={whatsappLink("Namaste, I have a question about your consultation packages.")} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-8">
-              Ask a question on WhatsApp
-            </a>
           </div>
         </Reveal>
       </section>

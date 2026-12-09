@@ -215,6 +215,11 @@ export function detectTier(): Detection {
     score = Math.min(score, 1);
     reasons.push("integrated GPU");
   }
+  // laptops without a discrete GPU (AMD/Intel integrated, unknown) get the lighter medium tier from the start
+  if (!mobile && !/nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro|apple|arc/.test(gpu)) {
+    score = Math.min(score, 1);
+    reasons.push("no discrete GPU detected");
+  }
   if (saveData) {
     score = Math.min(score, 0);
     reasons.push("data saver");

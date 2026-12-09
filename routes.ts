@@ -32,11 +32,6 @@ const META: Record<string, { title: string; description: string }> = {
     description:
       "Answers to common questions about astrology and Vastu consultations at Shree AstroVastu, Vadodara: timings, online sessions, payment, booking and what to prepare.",
   },
-  "/contact": {
-    title: "Contact & Book Consultation: Alkapuri, Vadodara",
-    description:
-      "Contact Shree AstroVastu at 402, Vidhi Square, Alkapuri, Vadodara. Call or WhatsApp +91 90999 64630 to book an online or in-person astrology and Vastu consultation.",
-  },
 };
 
 export function metaFor(path: string): { title: string; description: string } {

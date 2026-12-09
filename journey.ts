@@ -70,7 +70,6 @@ export const ROUTE_RANGE: Record<string, [number, number]> = {
   "/testimonials": [U(4.4), U(5)],
   "/vastu-tips": [U(4.8), U(5.5)],
   "/faq": [U(5.3), U(5.8)],
-  "/contact": [U(5.7), U(6)],
 };
 
 export function rangeFor(path: string): [number, number] {

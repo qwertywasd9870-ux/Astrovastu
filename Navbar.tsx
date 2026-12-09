@@ -2,7 +2,7 @@
 import Link from "@/components/Link";
 import { usePathname } from "@/lib/nav";
 import { useEffect, useRef, useState } from "react";
-import { NAV, SITE } from "@/lib/site";
+import { NAV, SITE, bookingLink } from "@/lib/site";
 
 export function LogoMark({ size = 36 }: { size?: number }) {
   return (
@@ -92,14 +92,14 @@ export default function Navbar() {
           <div className="flex shrink-0 items-center gap-2">
             {/* wrapper spans do the show/hide: .btn sets its own display and would beat a utility on the link */}
             <span className="hidden sm:block">
-              <Link href="/contact#book" className="btn btn-primary !px-5 !py-2.5 !text-[0.8rem]">
+              <a href={bookingLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary !px-5 !py-2.5 !text-[0.8rem]">
                 Book Consultation
-              </Link>
+              </a>
             </span>
             <span className="sm:hidden">
-              <Link href="/contact#book" className="btn btn-primary !px-4 !py-2.5 !text-[0.78rem]">
+              <a href={bookingLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary !px-4 !py-2.5 !text-[0.78rem]">
                 Book
-              </Link>
+              </a>
             </span>
             <button
               type="button"
@@ -150,9 +150,9 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        <Link href="/contact#book" onClick={() => setOpen(false)} className="btn btn-primary mt-8 self-start">
+        <a href={bookingLink()} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="btn btn-primary mt-8 self-start">
           Book Consultation
-        </Link>
+        </a>
         <p className="mt-6 text-sm text-mist/80">{SITE.phoneDisplay} · Alkapuri, Vadodara</p>
       </div>
     </>

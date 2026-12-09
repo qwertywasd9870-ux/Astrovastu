@@ -1,28 +1,25 @@
-
-import { useEffect, useMemo, useState } from "react";
-import { SERVICES, SITE, formatINR, whatsappLink } from "@/lib/site";
-import { WhatsAppIcon } from "./WhatsAppFloat";
-
-type Result = { id: string; amount: number; service: string };
+import { useMemo, useRef, useState } from "react";
+import { SERVICES, formatINR, whatsappLink } from "@/lib/site";
+import WhatsAppIcon from "./WhatsAppIcon";
 
 const SLOTS = ["Morning · 10 AM – 1 PM", "Evening · 4 PM – 7 PM"];
 
+type Row = { label: string; value: string; placeholder: string };
+
+/**
+ * "Reserve your session": a WhatsApp message template that fills itself in as the form is answered.
+ * Pressing the button opens WhatsApp with exactly that text, ready to send. No phone number or email is
+ * asked for: WhatsApp already knows who is writing.
+ */
 export default function BookingForm({ id = "book" }: { id?: string }) {
   const [service, setService] = useState(SERVICES[3].slug);
   const [mode, setMode] = useState<"online" | "offline">("online");
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState(SLOTS[0]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
-
-  useEffect(() => {
-    const s = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("service");
-    if (s && SERVICES.some((x) => x.slug === s)) setService(s);
-  }, []);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const today = useMemo(() => {
     const d = new Date();
@@ -31,53 +28,53 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
   }, []);
 
   const selected = SERVICES.find((s) => s.slug === service)!;
-  const isSunday = date ? new Date(`${date}T12:00:00`).getDay() === 0 : false;
+  const when = date ? new Date(`${date}T12:00:00`) : null;
+  const isSunday = when ? when.getDay() === 0 : false;
+  const prettyDate = when
+    ? when.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+    : "";
 
-  /** The site is fully static: a booking is a ready-to-send WhatsApp request with a reference number. */
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
+  const rows: Row[] = [
+    { label: "Name", value: name.trim(), placeholder: "your name" },
+    { label: "Service", value: `${selected.name} (${formatINR(selected.price)})`, placeholder: "" },
+    { label: "Mode", value: mode === "online" ? "Online (video / call)" : "In person, Alkapuri studio", placeholder: "" },
+    { label: "Preferred date", value: prettyDate, placeholder: "flexible" },
+    { label: "Preferred time", value: slot, placeholder: "" },
+  ];
+  const note = message.trim();
+
+  /** the exact text that lands in WhatsApp (WhatsApp renders *word* as bold) */
+  const text = [
+    "Namaste Priti ji 🙏",
+    "",
+    "I would like to book an appointment.",
+    "",
+    ...rows.map((r) => `*${r.label}:* ${r.value || r.placeholder}`),
+    ...(note ? [`*Birth details / note:* ${note}`] : []),
+    "",
+    "Please let me know the available slots. Thank you!",
+  ].join("\n");
+
+  function book() {
     setError("");
-    const digits = phone.replace(/\D/g, "");
-    if (name.trim().length < 2) return setError("Please enter your name.");
-    if (digits.length < 10 || digits.length > 13) return setError("Please enter a valid phone number.");
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) return setError("Please enter a valid email address.");
-    if (isSunday && mode === "offline")
-      return setError("Sundays are for online consultations only. Please pick another day or go online.");
-    setResult({ id: `SAV-${Date.now().toString(36).toUpperCase().slice(-6)}`, amount: selected.price, service: selected.name });
+    if (name.trim().length < 2) {
+      setError("Please tell us your name so the message is complete.");
+      nameRef.current?.focus();
+      return;
+    }
+    if (isSunday && mode === "offline") {
+      setError("Sundays are for online consultations only. Please pick another day or switch to Online.");
+      return;
+    }
+    const url = whatsappLink(text);
+    const w = window.open(url, "_blank", "noopener,noreferrer");
+    if (!w) window.location.href = url; // pop-up blocked: continue in this tab
   }
 
-  if (result) {
-    const msg = `Namaste Priti ji, I am ${name}. I have requested a booking (Ref #${result.id}) for ${result.service} (${formatINR(
-      result.amount,
-    )}), ${mode === "online" ? "online" : "in person at Alkapuri"}${date ? `, on ${date}` : ""}, ${slot}. Please confirm availability.`;
-    return (
-      <div id={id} className="glass scroll-mt-28 rounded-3xl p-8 text-center md:p-10">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-cyan to-violet text-2xl text-[#05031a]">
-          ✓
-        </div>
-        <h3 className="mt-5 font-display text-3xl text-white">Almost there, {name.split(" ")[0]}</h3>
-        <p className="mt-2 text-sm text-mist/88">
-          Booking reference <span className="font-semibold text-cyan">#{result.id}</span> · {result.service} ·{" "}
-          {formatINR(result.amount)}
-        </p>
-        <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-mist/88">
-          Tap below to confirm your slot on WhatsApp. After confirmation, pay via UPI / Google Pay to{" "}
-          <span className="text-white">{SITE.payment.upiNumber}</span> and share the screenshot.
-        </p>
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <a href={whatsappLink(msg)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            <WhatsAppIcon className="h-5 w-5" /> Confirm on WhatsApp
-          </a>
-          <button type="button" className="btn btn-ghost" onClick={() => setResult(null)}>
-            New booking
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const lab = "mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac";
 
   return (
-    <form id={id} onSubmit={submit} className="glass scroll-mt-28 rounded-3xl p-6 md:p-9" noValidate>
+    <div id={id} className="glass scroll-mt-28 rounded-3xl p-6 md:p-9">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow !text-[0.62rem]">Book a consultation</p>
@@ -87,30 +84,24 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
           {formatINR(selected.price)}
         </p>
       </div>
+      <p className="mt-3 text-sm text-mist/85">
+        Answer below and your message writes itself. One tap sends it to Priti ji on WhatsApp.
+      </p>
 
       <div className="mt-7 grid gap-5 md:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac">Full name *</span>
-          <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" required />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac">Phone / WhatsApp *</span>
+          <span className={lab}>Your name *</span>
           <input
+            ref={nameRef}
             className="field"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91 98765 43210"
-            inputMode="tel"
-            autoComplete="tel"
-            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            autoComplete="name"
           />
         </label>
         <label className="block">
-          <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac">Email (optional)</span>
-          <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac">Service *</span>
+          <span className={lab}>Service</span>
           <select className="field" value={service} onChange={(e) => setService(e.target.value)}>
             {SERVICES.map((s) => (
               <option key={s.slug} value={s.slug}>
@@ -122,7 +113,7 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
       </div>
 
       <fieldset className="mt-6">
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-lilac">Consultation mode *</legend>
+        <legend className={lab}>Consultation mode</legend>
         <div className="grid grid-cols-2 gap-3">
           {(
             [
@@ -150,11 +141,11 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
 
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac">Preferred date</span>
+          <span className={lab}>Preferred date</span>
           <input className="field [color-scheme:dark]" type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         <label className="block">
-          <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac">Preferred time</span>
+          <span className={lab}>Preferred time</span>
           <select className="field" value={slot} onChange={(e) => setSlot(e.target.value)}>
             {SLOTS.map((s) => (
               <option key={s}>{s}</option>
@@ -165,22 +156,48 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
 
       {isSunday && (
         <p className="mt-4 rounded-xl border border-violet/40 bg-violet/10 px-4 py-3 text-xs text-lilac">
-          Sunday sessions are online only
-          {mode === "offline" ? ". Please switch to Online or choose another day." : "."}
+          Sunday sessions are online only{mode === "offline" ? ". Please switch to Online or choose another day." : "."}
         </p>
       )}
 
       <label className="mt-6 block">
-        <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-lilac">
-          Birth details or message (optional)
-        </span>
+        <span className={lab}>Birth details or a note (optional)</span>
         <textarea
-          className="field min-h-28 resize-y"
+          className="field min-h-24 resize-y"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Date, time & place of birth, or a short note about what you'd like guidance on"
+          placeholder="Date, time & place of birth, or what you'd like guidance on"
         />
       </label>
+
+      {/* the message, as it will arrive on WhatsApp */}
+      <div className="mt-8">
+        <p className={lab}>Your message · fills in as you type</p>
+        <div className="rounded-2xl border border-[#25d366]/25 bg-[#07130f]/70 p-4 sm:p-5">
+          <div className="rounded-2xl rounded-tl-md bg-[#0b2b21] px-4 py-4 text-[0.92rem] leading-relaxed text-[#e7fff3] shadow-inner sm:px-5">
+            <p>Namaste Priti ji 🙏</p>
+            <p className="mt-2">I would like to book an appointment.</p>
+            <ul className="mt-3 space-y-1">
+              {rows.map((r) => (
+                <li key={r.label}>
+                  <b className="font-semibold">{r.label}:</b>{" "}
+                  {r.value ? (
+                    <span className="text-[#7ff0b6]">{r.value}</span>
+                  ) : (
+                    <span className="text-[#e7fff3]/45">{r.placeholder}</span>
+                  )}
+                </li>
+              ))}
+              {note && (
+                <li className="break-words">
+                  <b className="font-semibold">Birth details / note:</b> <span className="text-[#7ff0b6]">{note}</span>
+                </li>
+              )}
+            </ul>
+            <p className="mt-3">Please let me know the available slots. Thank you!</p>
+          </div>
+        </div>
+      </div>
 
       {error && (
         <p role="alert" className="mt-5 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -189,21 +206,12 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
       )}
 
       <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" className="btn btn-primary">
-          Request booking
+        <button type="button" onClick={book} className="btn btn-primary">
+          <WhatsAppIcon className="h-5 w-5" />
+          Book an appointment
         </button>
-        <a
-          href={whatsappLink(`Namaste Priti ji, I'd like to book ${selected.name} (${formatINR(selected.price)}).`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-ghost"
-        >
-          <WhatsAppIcon className="h-5 w-5 text-[#25d366]" /> Or book on WhatsApp
-        </a>
+        <p className="text-xs text-mist/70">Opens WhatsApp with this message ready to send. Payment is requested only after your slot is confirmed.</p>
       </div>
-      <p className="mt-4 text-xs text-mist/70">
-        Your details are used only to arrange your consultation. Payment is requested after your slot is confirmed.
-      </p>
-    </form>
+    </div>
   );
 }

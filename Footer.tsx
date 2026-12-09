@@ -1,6 +1,6 @@
 
 import Link from "@/components/Link";
-import { NAV, SERVICES, SITE, whatsappLink } from "@/lib/site";
+import { NAV, SERVICES, SITE, bookingLink } from "@/lib/site";
 import { LogoMark } from "./Navbar";
 
 export default function Footer() {
@@ -22,8 +22,8 @@ export default function Footer() {
             Vedic astrology and Vastu Shastra consultations by {SITE.owner}, helping families and businesses in
             Vadodara and beyond make decisions with clarity, calm and the right timing.
           </p>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-6 !py-2.5 !text-[0.8rem]">
-            Chat on WhatsApp
+          <a href={bookingLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6 !py-2.5 !text-[0.8rem]">
+            Book Consultation
           </a>
         </div>
 
@@ -45,9 +45,9 @@ export default function Footer() {
           <ul className="mt-5 space-y-3 text-sm">
             {SERVICES.map((s) => (
               <li key={s.slug}>
-                <Link href={`/contact?service=${s.slug}#book`} className="text-mist/84 transition-colors hover:text-cyan">
+                <a href={bookingLink(s.name)} target="_blank" rel="noopener noreferrer" className="text-mist/84 transition-colors hover:text-cyan">
                   {s.name}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@ import { SITE, whatsappLink } from "@/lib/site";
 
 export default function PaymentInfo({ compact = false }: { compact?: boolean }) {
   const steps = [
-    "Book your slot using the form or WhatsApp. We will confirm availability.",
+    "Book your slot on WhatsApp with the booking form. We will confirm availability.",
     `Pay the service fee via UPI / Google Pay to ${SITE.payment.upiNumber} (name: ${SITE.payment.payeeName}).`,
     "Send the payment screenshot on WhatsApp with your name and booking details.",
     "Receive your confirmation and a video-call link (for online sessions).",

@@ -3,7 +3,6 @@ import GalaxyBackground from "@/components/GalaxyBackground";
 import JourneyHUD from "@/components/JourneyHUD";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import WhatsAppFloat from "@/components/WhatsAppFloat";
 import SmoothScroll from "@/components/SmoothScroll";
 import Preloader from "@/components/Preloader";
 import Home from "@/pages/Home";
@@ -13,7 +12,6 @@ import VastuTips from "@/pages/VastuTips";
 import Post from "@/pages/Post";
 import Testimonials from "@/pages/Testimonials";
 import Faq from "@/pages/Faq";
-import Contact from "@/pages/Contact";
 import NotFound from "@/pages/NotFound";
 import { usePathname } from "@/lib/nav";
 import { metaFor } from "@/lib/routes";
@@ -49,13 +47,11 @@ export default function App() {
             <Route path="/vastu-tips/:slug" element={<PostRoute />} />
             <Route path="/testimonials" element={<Testimonials />} />
             <Route path="/faq" element={<Faq />} />
-            <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Footer />
       </div>
-      <WhatsAppFloat />
     </HashRouter>
   );
 }

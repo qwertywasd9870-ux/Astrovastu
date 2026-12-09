@@ -227,16 +227,53 @@ const bunTwist = (y: number, hw: number): Bez => [
 /** the face: forehead, temples, jaw and chin, then every feature as a gap */
 const hairline = (m: number): Bez => [[CX, 214], [CX + m * 28, 205], [CX + m * 55, 222], [CX + m * 57, 258]];
 const jaw = (m: number): Bez => [[CX + m * 57, 258], [CX + m * 67, 304], [CX + m * 60, 352], [CX + m * 14, 396]];
-const brow = (m: number): Bez => [[CX + m * 10, 289], [CX + m * 24, 278], [CX + m * 40, 275], [CX + m * 54, 284]];
-const eyelid = (m: number): Bez => q2c([CX + m * 12, 300], [CX + m * 30, 313], [CX + m * 47, 297]);
+/** heavy, arched brows: an upper and a lower edge */
+const brow = (m: number): Bez => [[CX + m * 9, 291], [CX + m * 22, 276], [CX + m * 42, 271], [CX + m * 57, 285]];
+const browLow = (m: number): Bez => [[CX + m * 12, 294], [CX + m * 25, 283], [CX + m * 42, 280], [CX + m * 54, 291]];
+/** closed, downcast lotus-petal eyes: lid, crease, lower lid and the kohl wing */
+const eyelid = (m: number): Bez => q2c([CX + m * 11, 301], [CX + m * 31, 317], [CX + m * 52, 298]);
+const eyeCrease = (m: number): Bez => [[CX + m * 15, 295], [CX + m * 28, 289], [CX + m * 44, 289], [CX + m * 56, 295]];
+const eyeLower = (m: number): Bez => q2c([CX + m * 18, 306], [CX + m * 32, 322], [CX + m * 47, 305]);
+const kohl = (m: number): Bez => [[CX + m * 52, 298], [CX + m * 56, 296], [CX + m * 60, 293], [CX + m * 63, 289]];
 const noseBridge = (m: number): Bez => [[CX + m * 9, 304], [CX + m * 10, 318], [CX + m * 14, 328], [CX + m * 19, 334]];
+const noseWing = (m: number): Bez => [[CX + m * 14, 330], [CX + m * 27, 334], [CX + m * 29, 346], [CX + m * 21, 351]];
 const noseBase = (m: number): Bez => [[CX + m * 19, 334], [CX + m * 22, 345], [CX + m * 8, 350], [CX, 344]];
+const philtrum = (m: number): Bez => [[CX + m * 4, 352], [CX + m * 5, 356], [CX + m * 5, 359], [CX + m * 5, 361]];
 const moustache = (m: number): Bez => [[CX + m * 3, 354], [CX + m * 14, 350], [CX + m * 25, 352], [CX + m * 31, 364]];
-const lips: Bez = [[CX - 17, 365], [CX - 8, 371], [CX + 8, 371], [CX + 17, 365]];
-const chinCrease: Bez = [[CX - 11, 383], [CX - 4, 388], [CX + 4, 388], [CX + 11, 383]];
+const smileLine = (m: number): Bez => [[CX + m * 26, 340], [CX + m * 34, 350], [CX + m * 36, 360], [CX + m * 30, 370]];
+const upperLip = (m: number): Bez => [[CX + m * 19, 366], [CX + m * 11, 361], [CX + m * 5, 360], [CX, 364]];
+const lips: Bez = [[CX - 18, 366], [CX - 8, 372], [CX + 8, 372], [CX + 18, 366]];
+const lowerLip: Bez = [[CX - 13, 376], [CX - 6, 382], [CX + 6, 382], [CX + 13, 376]];
+const chinCrease: Bez = [[CX - 10, 388], [CX - 4, 392], [CX + 4, 392], [CX + 10, 388]];
 const chinShadow: Bez = [[CX - 33, 372], [CX - 22, 405], [CX + 22, 405], [CX + 33, 372]];
 const earRim = (m: number): Bez => [[CX + m * 62, 290], [CX + m * 84, 286], [CX + m * 86, 330], [CX + m * 68, 352]];
 const KUNDALA = { dx: 70, y: 367 };
+
+/** the crescent moon cradled in the jata, left of the topknot: outer disc minus inner disc */
+const MOON2 = { o: [440, 150] as P, R: 30, i: [451, 140] as P, r: 25 };
+/** the rudraksha band that binds the root of the topknot */
+const BAND: Bez = [[CX - 54, 203], [CX - 30, 184], [CX + 30, 184], [CX + 54, 203]];
+/** the face as it is sampled for shading (design px) */
+export const FACE_BOX = { x: 428, y: 196, w: 168, h: 216 };
+
+function crescentEdges(): { outer: P[]; inner: P[] } {
+  const { o, R, i, r } = MOON2;
+  const d = Math.atan2(i[1] - o[1], i[0] - o[0]);
+  const outer: P[] = [];
+  const inner: P[] = [];
+  for (let k = 0; k <= 90; k++) {
+    const a = d + (k / 90) * TAU;
+    const p: P = [o[0] + Math.cos(a) * R, o[1] + Math.sin(a) * R];
+    if (Math.hypot(p[0] - i[0], p[1] - i[1]) > r) outer.push(p);
+  }
+  const b = Math.atan2(o[1] - i[1], o[0] - i[0]);
+  for (let k = -60; k <= 60; k++) {
+    const a = b + (k / 60) * Math.PI;
+    const p: P = [i[0] + Math.cos(a) * r, i[1] + Math.sin(a) * r];
+    if (Math.hypot(p[0] - o[0], p[1] - o[1]) < R) inner.push(p);
+  }
+  return { outer, inner };
+}
 
 /** the hem of the dhoti and tiger-skin, streaming out along the ground */
 const HEM: [P, P, P, P, number, number][] = [
@@ -311,8 +348,7 @@ function paintHair(g: Ctx) {
   ell(g, 512, 80, 5, 7);
 }
 
-function paintFace(g: Ctx) {
-  for (const m of [-1, 1]) ell(g, CX + m * 71, 320, 12, 30, m * -0.14); // ears
+function facePath(g: Ctx) {
   g.beginPath();
   g.moveTo(CX, 214);
   for (const m of [1, -1]) {
@@ -328,6 +364,12 @@ function paintFace(g: Ctx) {
     }
   }
   g.closePath();
+}
+
+function paintFace(g: Ctx) {
+  // long, heavy-lobed ears
+  for (const m of [-1, 1]) ell(g, CX + m * 71, 324, 12, 34, m * -0.14);
+  facePath(g);
   g.fill();
   g.fillRect(476, 360, 72, 92); // the neck
 }
@@ -342,9 +384,14 @@ function carveHead(g: Ctx) {
     cut(g, jaw(m), 6);
     cut(g, brow(m), 5);
     cut(g, eyelid(m), 7);
+    cut(g, eyeCrease(m), 2.5);
+    cut(g, kohl(m), 3);
     cut(g, noseBridge(m), 4);
+    cut(g, noseWing(m), 3);
     cut(g, noseBase(m), 4.5);
     cut(g, moustache(m), 5);
+    cut(g, smileLine(m), 3);
+    cut(g, upperLip(m), 3);
     cut(g, earRim(m), 5);
     // kundala: a hoop hanging from the lobe, haloed by a gap
     const ex = CX + m * KUNDALA.dx;
@@ -357,7 +404,8 @@ function carveHead(g: Ctx) {
     g.restore();
   }
   cut(g, lips, 4.5);
-  cut(g, chinCrease, 3.5);
+  cut(g, lowerLip, 3);
+  cut(g, chinCrease, 3);
   cut(g, chinShadow, 6);
 }
 
@@ -479,6 +527,27 @@ export function paintShiva(g: Ctx, mk: MaskCanvasFactory) {
   crescent(6, true);
   crescent(0, false);
 
+  // a second, smaller crescent nestled in the jata, to the left of the topknot
+  const moon2 = (grow: number, erase: boolean) => {
+    const { o, R, i, r } = MOON2;
+    const mc = mk(120, 120);
+    const mg = mc.getContext("2d")!;
+    mg.fillStyle = "#fff";
+    mg.beginPath();
+    mg.arc(60, 60, R + grow, 0, TAU);
+    mg.fill();
+    mg.globalCompositeOperation = "destination-out";
+    mg.beginPath();
+    mg.arc(60 + (i[0] - o[0]), 60 + (i[1] - o[1]), r - grow, 0, TAU);
+    mg.fill();
+    g.save();
+    g.globalCompositeOperation = erase ? "destination-out" : "source-over";
+    g.drawImage(mc, o[0] - 60, o[1] - 60);
+    g.restore();
+  };
+  moon2(6, true);
+  moon2(0, false);
+
   /* ---- trishula, damaru and the flowing cloth tied below the blades ---- */
   const X = 985;
   sweep(g, [[X, 296], [X, 540], [X, 800], [X, 1042]], () => 13);
@@ -558,39 +627,70 @@ export function ornaments(): Ornaments {
     }
   };
 
-  // the third eye: a vertical almond, with the tripundra's three ash lines drawn out to either side of it
-  poly(q2c([CX, 236], [CX + 11, 252], [CX, 270]), 8, "#ffffff");
-  poly(q2c([CX, 236], [CX - 11, 252], [CX, 270]), 8, "#ffffff");
-  beads.push({ x: CX, y: 253, size: 0.36, color: "#ffffff" });
+  // the third eye: a tall almond with a glowing pupil and a few flame-like rays, and the tripundra's three ash lines across the whole brow
+  poly(q2c([CX, 232], [CX + 13, 252], [CX, 274]), 10, "#ffffff");
+  poly(q2c([CX, 232], [CX - 13, 252], [CX, 274]), 10, "#ffffff");
+  poly(q2c([CX, 238], [CX + 7, 253], [CX, 268]), 8, "#ffe9c2");
+  poly(q2c([CX, 238], [CX - 7, 253], [CX, 268]), 8, "#ffe9c2");
+  beads.push({ x: CX, y: 253, size: 0.5, color: "#fff4dc" }, { x: CX, y: 253, size: 0.28, color: "#ffffff" });
+  for (const [dx, dy, len] of [[0, -1, 9], [-0.55, -0.85, 6], [0.55, -0.85, 6]] as const) {
+    lines.push({ pts: [[CX + dx * 4, 229 + dy * 2], [CX + dx * (4 + len), 229 + dy * (2 + len)]], color: "#ffe9c2" });
+  }
   for (const [y, hw] of [
-    [237, 38],
-    [248, 35],
-    [259, 32],
+    [237, 49],
+    [248, 48],
+    [259, 46],
   ] as const) {
     for (const m of [-1, 1]) {
-      lines.push({
-        pts: [[CX + m * 14, y], [CX + m * (14 + (hw - 14) / 2), y - 1.4], [CX + m * hw, y + 0.6]],
-        color: "#e8fbff",
-      });
+      const B: Bez = [[CX + m * 17, y + 1], [CX + m * 28, y + 3], [CX + m * 40, y + 2], [CX + m * hw, y - 4]];
+      poly(B, 10, "#eaffff");
+      along(B, 5, 0.17, "#ffffff", 0.05, 0.95);
     }
   }
 
   // the face, drawn in light along its gaps: brows, closed meditating eyes, nose, moustache, lips, jaw
   for (const m of [-1, 1]) {
-    poly(brow(m), 10, "#8fd8ff");
-    poly(eyelid(m), 10, "#bff6ff");
-    along(eyelid(m), 7, 0.2, "#e8fbff", 0.08, 0.92);
-    poly(noseBridge(m), 6, "#7fc4e6");
+    poly(brow(m), 12, "#bfeaff");
+    poly(browLow(m), 12, "#6fb4dc");
+    along(brow(m), 6, 0.18, "#e8fbff", 0.1, 0.9);
+    poly(eyelid(m), 12, "#e8fbff");
+    along(eyelid(m), 5, 0.2, "#ffffff", 0.06, 0.94);
+    poly(eyeCrease(m), 10, "#7fc4e6");
+    poly(eyeLower(m), 10, "#4a86b3");
+    poly(kohl(m), 6, "#ffffff");
+    // a few lashes fanning from the lid
+    for (let k = 1; k <= 5; k++) {
+      const t = k / 6;
+      const c = bez(eyelid(m), t);
+      lines.push({ pts: [c, [c[0] + m * 0.8, c[1] + 3.6]], color: "#cfeeff" });
+    }
+    poly(noseBridge(m), 8, "#9fd6f2");
+    poly(noseWing(m), 10, "#bff6ff");
     poly(noseBase(m), 8, "#a8ecff");
+    poly(philtrum(m), 5, "#7fc4e6");
     poly(moustache(m), 8, "#a8ecff");
-    poly(jaw(m), 14, "#4a86b3");
-    poly(hairline(m), 10, "#4a86b3");
+    poly(smileLine(m), 10, "#35688f");
+    poly(upperLip(m), 8, "#e8fbff");
+    poly(jaw(m), 14, "#5b97c6");
+    poly(hairline(m), 10, "#5b97c6");
     poly(earRim(m), 8, "#7fc4e6");
   }
-  poly(lips, 8, "#d8f6ff");
-  along(lips, 6, 0.2, "#ffffff", 0.1, 0.9);
+  beads.push({ x: CX, y: 342, size: 0.22, color: "#ffffff" });
+  poly(lips, 10, "#ffffff");
+  along(lips, 5, 0.2, "#ffffff", 0.1, 0.9);
+  poly(lowerLip, 8, "#d8f6ff");
   poly(chinCrease, 5, "#8fd8ff");
   poly(chinShadow, 12, "#6fb4dc");
+
+  // the crescent moon in the jata: both of its edges lit, and a trail of tiny stars in its hollow
+  const cr = crescentEdges();
+  lines.push({ pts: cr.outer, color: "#efe8ff" }, { pts: cr.inner, color: "#d9ccff" });
+  for (let i = 0; i < cr.outer.length; i += 3) beads.push({ x: cr.outer[i][0], y: cr.outer[i][1], size: 0.24, color: "#ffffff" });
+  beads.push({ x: 466, y: 126, size: 0.32, color: "#ffffff" }, { x: 458, y: 154, size: 0.2, color: "#d9ccff" });
+
+  // rudraksha beads strung round the root of the topknot, with a central bead
+  along(BAND, 9, 0.46, "#ffe9c2");
+  beads.push({ x: CX, y: 188, size: 0.7, color: "#fff4dc" });
 
   // the coiled topknot, and rim-light running along the upper edge of the locks
   for (const [y, hw] of BUN_BANDS) poly(bunTwist(y, hw), 10, "#9fe6ff");
@@ -654,4 +754,104 @@ export function ornaments(): Ornaments {
   beads.push({ x: X, y: 404, size: 0.32, color: "#ffffff" }, { x: X, y: 477, size: 0.32, color: "#ffffff" });
 
   return { beads, lines };
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Face tone map                                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A grey-scale relief of the face (bright where light would catch: brow, nose bridge, cheekbones, lips, chin;
+ * dark in the hollows: lids, nostrils, under the nose, under the lip). Nothing here is shown either: the star dust
+ * of the face is sampled *in proportion to* this map, so the face is sculpted out of light and shade.
+ *
+ * Caller sets the transform to design space. Pixels outside the face are exactly 0; inside they never drop below ~12.
+ */
+export function paintFaceTone(g: Ctx) {
+  const x0 = FACE_BOX.x - 20;
+  const y0 = FACE_BOX.y - 20;
+  g.save();
+  g.fillStyle = "#000";
+  g.fillRect(x0, y0, FACE_BOX.w + 40, FACE_BOX.h + 40);
+  facePath(g);
+  g.clip();
+  g.fillStyle = "#5c5c5c";
+  g.fillRect(x0, y0, FACE_BOX.w + 40, FACE_BOX.h + 40);
+
+  const blob = (x: number, y: number, rx: number, ry: number, a: number, white: boolean, rot = 0) => {
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(rx, ry);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    const c = white ? "255,255,255" : "0,0,0";
+    gr.addColorStop(0, `rgba(${c},${a})`);
+    gr.addColorStop(0.55, `rgba(${c},${a * 0.45})`);
+    gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(0, 0, 1, 0, TAU);
+    g.fill();
+    g.restore();
+  };
+  const stroke = (B: Bez, w: number, color: string, alpha = 1) => {
+    g.save();
+    g.globalAlpha = alpha;
+    g.strokeStyle = color;
+    g.lineWidth = w;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(B[0][0], B[0][1]);
+    g.bezierCurveTo(B[1][0], B[1][1], B[2][0], B[2][1], B[3][0], B[3][1]);
+    g.stroke();
+    g.restore();
+  };
+
+  // volumes: forehead, nose, cheekbones and chin catch the light
+  blob(CX, 240, 52, 30, 0.42, true);
+  blob(CX, 320, 7, 24, 0.55, true);
+  blob(CX, 343, 11, 8, 0.8, true);
+  blob(CX, 388, 20, 10, 0.5, true);
+  for (const m of [-1, 1]) {
+    blob(CX + m * 36, 333, 22, 15, 0.42, true, m * 0.4);
+    blob(CX + m * 25, 372, 11, 12, 0.22, true);
+    // hollows: temples, lids, beside the nose, beneath the cheek, behind the jaw
+    blob(CX + m * 53, 254, 13, 30, 0.4, false);
+    blob(CX + m * 33, 304, 25, 12, 0.62, false);
+    blob(CX + m * 19, 318, 7, 16, 0.5, false);
+    blob(CX + m * 14, 346, 5, 3.5, 0.95, false);
+    blob(CX + m * 46, 364, 15, 18, 0.34, false);
+    blob(CX + m * 58, 330, 10, 44, 0.45, false);
+  }
+  blob(CX, 357, 20, 5, 0.6, false);
+  blob(CX, 386, 12, 4, 0.55, false);
+  blob(CX, 222, 46, 9, 0.4, false);
+
+  // brows and lashes are dense hair-light; the eyes themselves rest in shadow
+  for (const m of [-1, 1]) {
+    stroke(brow(m), 5, "#fff", 0.85);
+    stroke(browLow(m), 3, "#000", 0.45);
+    stroke(eyelid(m), 3.2, "#fff", 0.9);
+    stroke(eyeCrease(m), 2.5, "#000", 0.4);
+    stroke(kohl(m), 3, "#fff", 0.9);
+    stroke(noseWing(m), 3, "#fff", 0.55);
+    stroke(smileLine(m), 3.5, "#000", 0.4);
+    stroke(upperLip(m), 3.5, "#fff", 0.7);
+  }
+  // lips: the mouth line is dark, the lower lip full and bright
+  stroke(lips, 3.2, "#000", 0.85);
+  stroke(lowerLip, 5, "#fff", 0.75);
+  stroke(chinCrease, 2.4, "#000", 0.5);
+
+  // the ash lines and the third eye
+  for (const [y, hw] of [
+    [237, 49],
+    [248, 48],
+    [259, 46],
+  ] as const) {
+    for (const m of [-1, 1]) stroke([[CX + m * 17, y + 1], [CX + m * 28, y + 3], [CX + m * 40, y + 2], [CX + m * hw, y - 4]], 3.4, "#fff", 0.95);
+  }
+  blob(CX, 253, 8, 19, 1, true);
+  g.restore();
 }

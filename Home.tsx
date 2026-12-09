@@ -8,11 +8,27 @@ import VastuCompass from "@/components/VastuCompass";
 import { Captions, ChapterLabel, Pinned, Telemetry } from "@/components/story";
 import { scrollToTop } from "@/lib/scroll";
 import { SectionHead, ServiceCard, TestimonialCard } from "@/components/ui";
-import { WhatsAppIcon } from "@/components/WhatsAppFloat";
-import { BENEFITS, DIRECTIONS, PROCESS, SERVICES, SITE, TESTIMONIALS, formatINR, whatsappLink } from "@/lib/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { BENEFITS, DIRECTIONS, PROCESS, SERVICES, SITE, TESTIMONIALS, formatINR, whatsappLink, bookingLink } from "@/lib/site";
 
 const big = "font-display font-semibold leading-[1.04] tracking-tight text-white text-[clamp(2.1rem,6.4vw,5.2rem)]";
 const sub = "lead mt-5 max-w-2xl text-base leading-relaxed sm:text-lg md:text-xl";
+
+/** small pill-row of specifics under a caption */
+function Chips({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-6 flex flex-wrap gap-2">
+      {items.map((t) => (
+        <li
+          key={t}
+          className="rounded-full border border-cyan/30 bg-cyan/[0.08] px-3.5 py-1.5 font-mono text-[0.64rem] font-medium uppercase tracking-[0.14em] text-white sm:text-[0.68rem]"
+        >
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function HomePage() {
 
@@ -41,13 +57,10 @@ export default function HomePage() {
             </Reveal>
             <Reveal delay={380}>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <Link href="/contact#book" className="btn btn-primary">
+                <a href={bookingLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  <WhatsAppIcon className="h-5 w-5" />
                   Book Consultation
                   <span aria-hidden>→</span>
-                </Link>
-                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                  <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
-                  WhatsApp {SITE.phoneDisplay}
                 </a>
               </div>
             </Reveal>
@@ -124,45 +137,73 @@ export default function HomePage() {
 
       {/* ═════════ 02 · Vedic astrology: your chart, read with care ═════════ */}
       <Chapter from={1.6} to={2.6}>
-        <Pinned height={190} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
+        <Pinned height={240} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
           <div className="scrim relative w-full">
             <ChapterLabel n="02">Vedic astrology</ChapterLabel>
             <Captions
-              className="mt-6 h-[15rem] max-w-4xl sm:mt-7 sm:h-[13rem] md:h-[16rem]"
+              className="mt-6 h-[25rem] max-w-4xl sm:mt-7 sm:h-[20rem] md:h-[21rem]"
               lines={[
                 {
                   from: 1.45,
-                  to: 1.98,
+                  to: 1.84,
                   node: (
                     <>
                       <h2 className={big}>
                         Your birth chart, <span className="text-gradient italic">read with care.</span>
                       </h2>
-                      <p className={sub}>Janam Kundli: planets, houses and dashas explained in plain, practical language.</p>
+                      <p className={sub}>
+                        Janam Kundli: your Lagna, Moon sign and nine planets, house by house. We turn it into plain language: where your
+                        strengths lie, where the pressure sits, and what to do about it.
+                      </p>
+                      <Chips items={["Lagna & Navamsa", "Career · Love · Health · Wealth", "45-minute sitting"]} />
                     </>
                   ),
                 },
                 {
-                  from: 1.98,
-                  to: 2.32,
+                  from: 1.84,
+                  to: 2.16,
+                  node: (
+                    <>
+                      <h2 className={big}>
+                        The dashas set <span className="text-gradient italic">the timing.</span>
+                      </h2>
+                      <p className={sub}>
+                        Mahadasha and Antardasha show which planet is steering which years. Know when to push, when to wait, and when a
+                        change of job, city or business is better made.
+                      </p>
+                      <Chips items={["Mahadasha / Antardasha", "Transit (Gochar) review", "Simple, doable remedies"]} />
+                    </>
+                  ),
+                },
+                {
+                  from: 2.16,
+                  to: 2.5,
                   node: (
                     <>
                       <h2 className={big}>
                         Kundli matching, <span className="text-gradient italic">without the fear.</span>
                       </h2>
-                      <p className={sub}>Guna Milan and Manglik review for families considering marriage, balanced and honest.</p>
+                      <p className={sub}>
+                        The 36-point Guna Milan, Manglik and Nadi review, and an honest read of emotional, family and financial
+                        compatibility. A low score is context, never a verdict.
+                      </p>
+                      <Chips items={["Ashtakoot Guna Milan", "Manglik & Nadi dosha", "Balanced, honest advice"]} />
                     </>
                   ),
                 },
                 {
-                  from: 2.32,
-                  to: 2.85,
+                  from: 2.5,
+                  to: 2.88,
                   node: (
                     <>
                       <h2 className={big}>
                         Muhurat for every <span className="text-gradient italic">new beginning.</span>
                       </h2>
-                      <p className={sub}>Griha pravesh, marriage, a business launch or a big purchase, timed from your own chart.</p>
+                      <p className={sub}>
+                        Griha pravesh, a wedding, a shop opening or a vehicle purchase. The auspicious window is chosen from your own
+                        chart and the panchang, not from a generic calendar.
+                      </p>
+                      <Chips items={["Griha Pravesh", "Marriage & engagement", "Business launch"]} />
                     </>
                   ),
                 },
@@ -173,6 +214,7 @@ export default function HomePage() {
                 items={[
                   ["Janam Kundli", formatINR(SERVICES[0].price)],
                   ["Kundli Matching", formatINR(SERVICES[1].price)],
+                  ["Each sitting", "45 minutes"],
                   ["Priti Vyas", "Astrologer & Vastu Expert"],
                 ]}
               />
@@ -184,7 +226,12 @@ export default function HomePage() {
       {/* ═════════ 03 · Process: crossing the outer arm ═════════ */}
       <Chapter from={2.6} to={3.4} className="mx-auto max-w-7xl px-5 py-20 sm:px-6 md:py-36">
         <div className="scrim relative">
-          <SectionHead eyebrow="How it works" title="Three steps from" accent="question to clarity" />
+          <SectionHead
+            eyebrow="How it works"
+            title="Three steps from"
+            accent="question to clarity"
+            lead="No forms to fill twice and no waiting on callbacks. You send one message, we meet, and you leave knowing what to do next."
+          />
         </div>
         <div className="relative mt-16 grid gap-5 md:grid-cols-3">
           <div className="pointer-events-none absolute left-[16%] right-[16%] top-7 hidden h-px bg-gradient-to-r from-cyan/0 via-cyan/70 to-violet/0 md:block" />
@@ -195,7 +242,16 @@ export default function HomePage() {
                   {p.step}
                 </span>
                 <h3 className="text-center font-display text-[1.55rem] font-semibold leading-tight text-white">{p.title}</h3>
-                <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-mist/90">{p.body}</p>
+                <p className="mt-2 text-center font-mono text-[0.64rem] uppercase tracking-[0.24em] text-cyan">{p.tag}</p>
+                <p className="mt-4 text-center text-[0.95rem] leading-relaxed text-mist/90">{p.body}</p>
+                <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5">
+                  {p.points.map((t) => (
+                    <li key={t} className="flex gap-3 text-[0.9rem] leading-snug text-mist/95">
+                      <span aria-hidden className="mt-0.5 text-cyan">✦</span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </Reveal>
           ))}
@@ -222,13 +278,13 @@ export default function HomePage() {
               <p className="mt-5 font-display text-[1.7rem] font-semibold leading-tight text-white">Not sure which to choose?</p>
               <p className="mt-3 text-[0.95rem] text-mist/90">Message us your question and we will recommend the right session.</p>
               <a
-                href={whatsappLink("Namaste, could you help me choose the right consultation?")}
+                href={whatsappLink("Namaste Priti ji, could you help me choose the right consultation?")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-ghost mt-7"
+                className="btn btn-primary mt-7"
               >
-                <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
-                Ask on WhatsApp
+                <WhatsAppIcon className="h-5 w-5" />
+                Book Consultation
               </a>
             </div>
           </Reveal>
@@ -247,37 +303,57 @@ export default function HomePage() {
 
       {/* ═════════ 05 · Online or in person ═════════ */}
       <Chapter from={4.2} to={4.8}>
-        <Pinned height={200} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
+        <Pinned height={260} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
           <div className="scrim relative w-full">
             <ChapterLabel n="03">Online or in person</ChapterLabel>
             <Captions
-              className="mt-6 h-[17rem] max-w-4xl sm:mt-7 sm:h-[14rem] md:h-[16rem]"
+              className="mt-6 h-[24rem] max-w-4xl sm:mt-7 sm:h-[19rem] md:h-[20rem]"
               lines={[
                 {
-                  from: 4.08,
-                  to: 4.5,
+                  from: 4.05,
+                  to: 4.4,
                   node: (
                     <>
                       <h2 className={big}>
                         Visit us in <span className="text-gradient italic">Alkapuri, Vadodara.</span>
                       </h2>
                       <p className={sub}>
-                        {SITE.address.line1}, {SITE.address.area}. Monday to Saturday, 10 AM – 1 PM and 4 PM – 7 PM.
+                        Our studio at {SITE.address.line1}, {SITE.address.area} has room to spread out charts and floor plans, and a quiet
+                        corner for the conversation. Please book ahead so your hour is yours alone.
                       </p>
+                      <Chips items={["Mon – Sat", "10 AM – 1 PM", "4 PM – 7 PM"]} />
                     </>
                   ),
                 },
                 {
-                  from: 4.5,
-                  to: 4.95,
+                  from: 4.4,
+                  to: 4.7,
                   node: (
                     <>
                       <h2 className={big}>
                         Or join <span className="text-gradient italic">online, from anywhere.</span>
                       </h2>
                       <p className={sub}>
-                        Video or phone consultations for families in India and abroad. Sundays are online only. Pay by UPI or Google Pay.
+                        Video or phone consultations for families across India and abroad. Share your birth details and floor plans on
+                        WhatsApp beforehand, and we meet with everything already in front of us.
                       </p>
+                      <Chips items={["Video or phone", "India & abroad", "Sundays: online only"]} />
+                    </>
+                  ),
+                },
+                {
+                  from: 4.7,
+                  to: 4.98,
+                  node: (
+                    <>
+                      <h2 className={big}>
+                        Booking is <span className="text-gradient italic">one message.</span>
+                      </h2>
+                      <p className={sub}>
+                        Tap Book Consultation and a ready-written WhatsApp message opens. Send it, and we confirm your slot. Payment
+                        is asked for only after the time is agreed.
+                      </p>
+                      <Chips items={["Confirmed on WhatsApp", "Pay after confirmation", "UPI · Google Pay"]} />
                     </>
                   ),
                 },
@@ -288,7 +364,7 @@ export default function HomePage() {
                 items={[
                   ["Mon – Sat", "10–1 · 4–7"],
                   ["Sunday", "Online only"],
-                  ["Call / WhatsApp", SITE.phoneDisplay],
+                  ["Studio", `${SITE.address.line1}, Alkapuri`],
                 ]}
               />
             </div>
@@ -371,13 +447,11 @@ export default function HomePage() {
               Nine grahas, one chart, and Priti Vyas to read it with you. Choose a time and we will meet you there, in Alkapuri or online.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/contact#book" className="btn btn-primary">
-                Book Consultation <span aria-hidden>→</span>
-              </Link>
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
-                WhatsApp
-              </a>
+              <a href={bookingLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  <WhatsAppIcon className="h-5 w-5" />
+                  Book Consultation
+                  <span aria-hidden>→</span>
+                </a>
             </div>
           </div>
         </Pinned>
@@ -391,7 +465,7 @@ export default function HomePage() {
               eyebrow="Begin your journey"
               title="Book your"
               accent="consultation"
-              lead="Share a few details and we will confirm your slot on WhatsApp. Online sessions are available from anywhere."
+              lead="Answer a few quick questions and your WhatsApp message writes itself. Send it and we will confirm your slot. Online sessions are available from anywhere."
             />
             <Reveal delay={150}>
               <div className="glass glass-strong rounded-[1.75rem] p-7">
@@ -497,12 +571,10 @@ export default function HomePage() {
             </Reveal>
             <Reveal delay={300}>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <Link href="/contact#book" className="btn btn-primary">
-                  Book Consultation <span aria-hidden>→</span>
-                </Link>
-                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                  <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
-                  WhatsApp {SITE.phoneDisplay}
+                <a href={bookingLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  <WhatsAppIcon className="h-5 w-5" />
+                  Book Consultation
+                  <span aria-hidden>→</span>
                 </a>
               </div>
             </Reveal>

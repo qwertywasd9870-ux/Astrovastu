@@ -1,8 +1,7 @@
 
-import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import Reveal from "./Reveal";
-import { SITE, Service, Testimonial, formatINR, whatsappLink } from "@/lib/site";
+import { SITE, Service, Testimonial, formatINR, bookingLink } from "@/lib/site";
 
 /** Concentric neon orbits used as quiet decoration behind panels. */
 export function OrbitRings({ className = "" }: { className?: string }) {
@@ -164,13 +163,15 @@ export function ServiceCard({ s, delay = 0, detailed = false }: { s: Service; de
             <p className="text-gradient font-display text-[2.6rem] font-bold leading-none">{formatINR(s.price)}</p>
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-mist/75">{s.duration}</p>
           </div>
-          <Link
-            href={`/contact?service=${s.slug}#book`}
+          <a
+            href={bookingLink(s.name)}
+            target="_blank"
+            rel="noopener noreferrer"
             className={`btn !px-5 !py-3 !text-[0.85rem] ${s.popular ? "btn-primary" : "btn-ghost"}`}
-            aria-label={`Book ${s.name}`}
+            aria-label={`Book ${s.name} on WhatsApp`}
           >
             Book now →
-          </Link>
+          </a>
         </div>
       </article>
     </Reveal>
@@ -249,11 +250,8 @@ export function CtaBand({
           </h2>
           <p className="lead relative mx-auto mt-5 max-w-xl text-lg">{lead}</p>
           <div className="relative mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/contact#book" className="btn btn-primary">
+            <a href={bookingLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
               Book Consultation
-            </Link>
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              Chat on WhatsApp
             </a>
           </div>
         </div>

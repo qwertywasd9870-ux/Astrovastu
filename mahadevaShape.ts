@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ornaments, paintShiva } from "./shivaMask";
+import { FACE_BOX, ornaments, paintFaceTone, paintShiva } from "./shivaMask";
 
 /**
  * Mahadeva, drawn in stars (the figure itself is authored in shivaMask.ts).
@@ -107,6 +107,19 @@ function drawMask(): ImageData {
     m.height = h;
     return m;
   });
+  return g.getImageData(0, 0, c.width, c.height);
+}
+
+/** the shaded relief of the face, sampled at 3× the body's resolution */
+const FS = 3;
+function drawFaceTone(): ImageData {
+  const c = document.createElement("canvas");
+  c.width = FACE_BOX.w * FS;
+  c.height = FACE_BOX.h * FS;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.scale(FS, FS);
+  g.translate(-FACE_BOX.x, -FACE_BOX.y);
+  paintFaceTone(g);
   return g.getImageData(0, 0, c.width, c.height);
 }
 
@@ -223,6 +236,13 @@ export function buildMahadeva(dustCount: number): Mahadeva {
   const img = drawMask();
   const W = img.width;
   const H = img.height;
+  const tone = drawFaceTone();
+  const toneAt = (dx: number, dy: number) => {
+    const x = Math.floor((dx - FACE_BOX.x) * FS);
+    const y = Math.floor((dy - FACE_BOX.y) * FS);
+    if (x < 0 || y < 0 || x >= tone.width || y >= tone.height) return 0;
+    return tone.data[(y * tone.width + x) * 4] / 255;
+  };
   const inside: number[] = [];
   const rim: number[] = [];
   const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && img.data[(y * W + x) * 4 + 3] > 120;
@@ -230,7 +250,8 @@ export function buildMahadeva(dustCount: number): Mahadeva {
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       if (!solid(x, y)) continue;
-      inside.push(x, y);
+      // the face is built separately below, from its own shaded relief
+      if (toneAt(x / MS, y / MS) < 0.02) inside.push(x, y);
       if (!solid(x - k, y) || !solid(x + k, y) || !solid(x, y - k) || !solid(x, y + k)) rim.push(x, y);
     }
   }
@@ -256,6 +277,39 @@ export function buildMahadeva(dustCount: number): Mahadeva {
   for (let i = 0; i < nRim; i++) {
     const j = Math.floor(r() * (rim.length / 2)) * 2;
     place(rim[j], rim[j + 1], "rim");
+  }
+
+  /* ---- the face: dust laid down in proportion to its light-and-shade relief ---- */
+  {
+    const n = tone.width * tone.height;
+    const cdf = new Float32Array(n);
+    let acc = 0;
+    for (let i = 0; i < n; i++) {
+      const v = tone.data[i * 4] / 255;
+      if (v > 0.02) acc += Math.pow(v, 1.7);
+      cdf[i] = acc;
+    }
+    const nFace = Math.round(dustCount * 0.34);
+    for (let q = 0; q < nFace && acc > 0; q++) {
+      const target = r() * acc;
+      let lo = 0;
+      let hi = n - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cdf[mid] < target) lo = mid + 1;
+        else hi = mid;
+      }
+      const v = tone.data[lo * 4] / 255;
+      const x = FACE_BOX.x + ((lo % tone.width) + r()) / FS;
+      const y = FACE_BOX.y + (Math.floor(lo / tone.width) + r()) / FS;
+      bodyColor(y, tmp);
+      tmp.lerp(cWhite, 0.25 + 0.55 * v).multiplyScalar(0.55 + 0.75 * v);
+      const spark = r() < 0.05 && v > 0.5;
+      const size = (0.13 + r() * 0.15) * (0.7 + 0.6 * v);
+      // brighter areas stand slightly proud of the face, so the nose, brow and lips have a little relief
+      const z = 0.12 + v * 0.34 + (r() - 0.5) * 0.12;
+      dust.add(wx(x), wy(y), z, tmp, spark ? size * 2.1 : size, igniteAt(x, y) + r() * 0.04, r());
+    }
   }
 
   /* ---- skeleton: stars, hairlines and the beads of light along them ---- */

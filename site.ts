@@ -41,6 +41,15 @@ export function whatsappLink(message?: string) {
   return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
+/** every "book" action on the site goes straight to WhatsApp, optionally pre-filled for one service */
+export function bookingLink(serviceName?: string) {
+  return whatsappLink(
+    serviceName
+      ? `Namaste Priti ji, I would like to book a ${serviceName} consultation. Please share the available slots.`
+      : undefined,
+  );
+}
+
 export type Service = {
   slug: string;
   name: string;
@@ -159,18 +168,24 @@ export const BENEFITS = [
 export const PROCESS = [
   {
     step: "01",
-    title: "Book your slot",
-    body: "Choose a service and share your preferred time through the form or on WhatsApp.",
+    title: "Send one message",
+    tag: "2 minutes",
+    body: "Pick a service, a preferred day and time. The form writes your WhatsApp message for you, so there is nothing to type twice.",
+    points: ["Tap Book Consultation", "Your details arrive pre-filled", "Slot confirmed on WhatsApp"],
   },
   {
     step: "02",
-    title: "Consult, online or in person",
-    body: "Meet at our Alkapuri studio, or join by video call from anywhere in the world.",
+    title: "Sit down together",
+    tag: "45 min – 2 hrs",
+    body: "Meet at our Alkapuri studio or join by video or phone from anywhere. Bring your birth details, or a floor plan with north marked for Vastu.",
+    points: ["Chart or floor plan read live", "Your questions come first", "Plain language, no jargon"],
   },
   {
     step: "03",
-    title: "Receive your plan",
-    body: "Walk away with clear insights and simple, actionable remedies you can start right away.",
+    title: "Leave with a plan",
+    tag: "Start the same day",
+    body: "You walk away with clear insights, the right timing for your next move, and simple remedies that rarely need any demolition.",
+    points: ["Practical, doable remedies", "Auspicious dates when needed", "Follow-up available"],
   },
 ];
 
@@ -291,7 +306,6 @@ export const NAV = [
   { href: "/vastu-tips", label: "Vastu Tips" },
   { href: "/testimonials", label: "Testimonials" },
   { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export const formatINR = (n: number) => "₹" + n.toLocaleString("en-IN");
