@@ -19,8 +19,8 @@ export function ChapterLabel({ n, children }: { n: string; children: ReactNode }
  */
 export function Pinned({ height = 140, children, className = "" }: { height?: number; children: ReactNode; className?: string }) {
   return (
-    <div style={{ height: `${height}vh` }} className="relative">
-      <div className={`sticky top-0 flex h-screen items-center ${className}`}>{children}</div>
+    <div style={{ height: `${height}svh` }} className="relative">
+      <div className={`sticky top-0 flex h-[100svh] items-center ${className}`}>{children}</div>
     </div>
   );
 }
@@ -76,7 +76,7 @@ export function Captions({ lines, className = "" }: { lines: Line[]; className?:
 /** Small live telemetry readout, e.g. "C/2026 · 41 km/s". */
 export function Telemetry({ items }: { items: [string, string][] }) {
   return (
-    <dl className="flex flex-wrap gap-x-10 gap-y-3 font-mono text-[0.68rem] uppercase tracking-[0.22em]">
+    <dl className="telemetry flex flex-wrap gap-x-8 gap-y-3 font-mono text-[0.68rem] uppercase tracking-[0.22em]">
       {items.map(([k, v]) => (
         <div key={k}>
           <dt className="text-mist/55">{k}</dt>

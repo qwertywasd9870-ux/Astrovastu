@@ -38,6 +38,11 @@ type MotionRef = React.RefObject<number>;
  * The galaxy only ever spins; the camera does all the travelling, so scrolling reads as a true zoom.
  */
 
+/** half-width (world units) the finale must show: the zodiac ring plus a little drift margin */
+const FINALE_HALF_WIDTH = 41;
+/** on portrait screens, how far (fraction of screen height) the finale figure is lifted above centre */
+const FINALE_LIFT = 0.2;
+
 const smoothstep = THREE.MathUtils.smoothstep;
 const clamp = THREE.MathUtils.clamp;
 
@@ -46,7 +51,7 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
   const pathname = usePathname();
   const path = useRef(pathname);
   path.current = pathname;
-  const s = useRef({ u: -1, px: 0, py: 0, tx: 0, ty: 0, fov: 46, shift: 0, t0: -1, view: "", end: 0 });
+  const s = useRef({ u: -1, px: 0, py: 0, tx: 0, ty: 0, fov: 46, shift: 0, lift: 0, t0: -1, view: "", end: 0 });
   const f = useMemo(() => sample(0), []);
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
@@ -90,7 +95,17 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
     const insideMix = smoothstep(st.u, U6(0.3), U6(0.55));
     const par = (1 - insideMix * 0.55) * m;
 
-    camera.position.copy(f.pos).addScaledVector(f.fwd, -(1 - e) * 46);
+    // portrait screens (phones): the lens is widened a little, and for the finale the camera also backs away until the
+    // whole zodiac ring fits the screen width, so Mahadeva reads as the same complete figure as on a laptop
+    const asp = size.width / size.height;
+    const portraitK = clamp((0.95 - asp) / 0.3, 0, 1);
+    const portrait = 1 + (clamp(1 / asp, 1, 1.9) - 1) * 0.42;
+    const baseFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(f.fov) / 2) * portrait));
+    const fitW = smoothstep(st.u, U(6.4), U(8)) * portraitK;
+    const needDist = FINALE_HALF_WIDTH / (Math.tan(THREE.MathUtils.degToRad(baseFov) / 2) * asp);
+    const back = 1 + Math.max(0, needDist / Math.max(dist, 1) - 1) * fitW;
+
+    camera.position.copy(f.look).addScaledVector(tmp.copy(f.pos).sub(f.look), back).addScaledVector(f.fwd, -(1 - e) * 46);
     camera.position.addScaledVector(f.right, st.px * 0.012 * dist * par + Math.sin(clock.elapsedTime * 0.17) * 0.004 * dist * m);
     camera.position.addScaledVector(f.up, st.py * 0.008 * dist * par + Math.cos(clock.elapsedTime * 0.13) * 0.003 * dist * m);
     camera.position.addScaledVector(f.right, Math.sin(clock.elapsedTime * 0.09) * 5.5 * drift);
@@ -105,9 +120,6 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
     // scroll speed adds a touch of lens stretch: you feel the warp
     const kick = clamp(Math.abs(journey.vel) * 38, 0, 11) * m;
     // portrait screens: widen the lens so the galaxy isn't cropped to its core
-    const asp = size.width / size.height;
-    const portrait = 1 + (clamp(1 / asp, 1, 1.9) - 1) * 0.42;
-    const baseFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(f.fov) / 2) * portrait));
     st.fov = THREE.MathUtils.damp(st.fov, baseFov + kick + (1 - e) * 10, 4, dt);
     const cam = camera as THREE.PerspectiveCamera;
     if (Math.abs(cam.fov - st.fov) > 0.01) {
@@ -118,11 +130,13 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
     // frame offset keeps the galaxy to the right of the headline on wide screens
     const wide = clamp((asp - 0.95) / 0.65, 0, 1);
     st.shift = THREE.MathUtils.damp(st.shift, f.shift * wide, 6, dt);
-    const key = `${size.width}x${size.height}:${st.shift.toFixed(4)}`;
+    // …and on phones the figure is lifted into the upper part of the screen, so the copy can sit beneath it
+    st.lift = THREE.MathUtils.damp(st.lift, FINALE_LIFT * portraitK * smoothstep(st.u, U(6.3), U(7.4)), 6, dt);
+    const key = `${size.width}x${size.height}:${st.shift.toFixed(4)}:${st.lift.toFixed(4)}`;
     if (key !== st.view) {
       st.view = key;
-      if (Math.abs(st.shift) < 0.0005) cam.clearViewOffset();
-      else cam.setViewOffset(size.width, size.height, -st.shift * size.width, 0, size.width, size.height);
+      if (Math.abs(st.shift) < 0.0005 && Math.abs(st.lift) < 0.0005) cam.clearViewOffset();
+      else cam.setViewOffset(size.width, size.height, -st.shift * size.width, st.lift * size.height, size.width, size.height);
       cam.updateProjectionMatrix();
     }
   });

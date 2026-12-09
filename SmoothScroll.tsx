@@ -9,7 +9,9 @@ export default function SmoothScroll() {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    // touch devices keep native momentum scrolling (Lenis only smooths mouse wheels, so it would just burn CPU)
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (reduce || touch) return;
     const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.95, smoothWheel: true });
     scroller.lenis = lenis;
     let raf = 0;

@@ -33,7 +33,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <Reveal className="lg:col-span-5">
-            <div className="relative mx-auto aspect-square w-full max-w-md">
+            <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden">
               <svg viewBox="0 0 400 400" className="animate-spin-slow absolute inset-0 h-full w-full" aria-hidden>
                 <defs>
                   <linearGradient id="ab" x1="0" y1="0" x2="1" y2="1">
