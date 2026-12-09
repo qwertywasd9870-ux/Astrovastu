@@ -1,165 +1,208 @@
-"use client";
-
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, type ReactNode, useEffect, useMemo, useRef } from "react";
-import { usePathname } from "next/navigation";
-import { Dust, GALAXY_ROTATION, Galaxy, Nebulae, Stars } from "./particles";
+import { usePathname } from "@/lib/nav";
+import { Backdrop, DiscHaze, Galaxy, Glow, PathDust } from "./particles";
+import { PuffCloud, useArmPuffs, usePathNebulae } from "./nebula";
+import { BrightStars, Comets } from "./comets";
 import { Orrery } from "./objects";
-import { journey, rangeFor } from "./journey";
+import { anchor, sample } from "./path";
+import { U, chapters, journey, rangeFor } from "@/lib/journey";
+
+type MotionRef = React.RefObject<number>;
 
 /**
- * ONE galaxy, one continuous dive.
+ * ONE galaxy, one continuous flight.
  *
- *   u = 0.00  hero: the whole spiral hangs in the distance, Navagraha orrery close by
- *   u = 0.15  we sweep past the orrery and head for the rim
- *   u = 0.35  crossing the outer halo, the spiral arms swell on screen
- *   u = 0.60  inside the disc: dust lanes and star clusters stream past
- *   u = 1.00  deep in the inner disc, the glowing core ahead
+ *   faceOn  → the whole spiral turns slowly in front of you
+ *   tilt    → the camera drops toward the plane...
+ *   side    → ...into a razor-thin edge-on view
+ *   approach→ then we commit: zoom toward a spiral arm
+ *   nebula, comets, pillars → fly through the clouds, past the comets
+ *   home    → arrive at a Navagraha system ringed by neon light
  *
- * The galaxy never moves; only the camera does, so scrolling reads as a true zoom.
+ * The galaxy only ever spins; the camera does all the travelling, so scrolling reads as a true zoom.
  */
 
-const GALAXY_RADIUS = 26;
-const galaxyPos = (sx: number): [number, number, number] => [5 * sx, 0, -40];
+const smoothstep = THREE.MathUtils.smoothstep;
+const clamp = THREE.MathUtils.clamp;
 
-function buildPath(sx: number) {
-  const m = new THREE.Matrix4().compose(
-    new THREE.Vector3(...galaxyPos(sx)),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(...GALAXY_ROTATION)),
-    new THREE.Vector3(1, 1, 1),
-  );
-  const L = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(m);
-
-  const eye = new THREE.CatmullRomCurve3(
-    [
-      new THREE.Vector3(0, 1.5, 18), // hero
-      new THREE.Vector3(-3.8 * sx, 2.4, 6), // sweep past the orrery
-      new THREE.Vector3(-1.5 * sx, 3.2, -8),
-      new THREE.Vector3(5 * sx, 4.5, -20), // above the near rim of the disc
-      L(14, 2.2, 6), // plunge into the outer arm
-      L(10, 1.0, 2.5),
-      L(7, 0.4, 3),
-      L(5, 0.2, 2), // deep in the inner disc
-    ],
-    false,
-    "centripetal",
-  );
-
-  const core = L(0, 0, 0);
-  const look = new THREE.CatmullRomCurve3(
-    [
-      new THREE.Vector3(0, 0.8, -2),
-      new THREE.Vector3(-0.5, 0.6, -18),
-      core.clone().add(new THREE.Vector3(-1, 3, 6)),
-      core.clone().add(new THREE.Vector3(0, 0, 0)),
-      L(-2, 0, -4),
-      L(-3.5, 0.2, -2),
-    ],
-    false,
-    "centripetal",
-  );
-  return { eye, look };
+/** where the page is, as journey progress */
+function targetProgress(path: string): number {
+  const vh = window.innerHeight;
+  if (path === "/" && chapters.size > 0) {
+    const L = Math.min(window.scrollY, vh * 0.5);
+    const list = [...chapters]
+      .map((c) => ({ c, r: c.el.getBoundingClientRect() }))
+      .sort((x, y) => x.r.top - y.r.top);
+    const first = list[0];
+    if (L < first.r.top) return first.c.a;
+    for (let i = 0; i < list.length; i++) {
+      const { c, r } = list[i];
+      if (L >= r.top && L < r.bottom) return c.a + (c.b - c.a) * clamp((L - r.top) / Math.max(1, r.height), 0, 1);
+      const next = list[i + 1];
+      if (next && L >= r.bottom && L < next.r.top) {
+        const k = (L - r.bottom) / Math.max(1, next.r.top - r.bottom);
+        return c.b + (next.c.a - c.b) * k;
+      }
+    }
+    return list[list.length - 1].c.b;
+  }
+  const el = document.documentElement;
+  const max = Math.max(1, el.scrollHeight - vh);
+  const p = clamp(window.scrollY / max, 0, 1);
+  const [a, b] = rangeFor(path);
+  return a + (b - a) * p;
 }
 
-function Rig({ range, motion, sx }: { range: React.RefObject<[number, number]>; motion: React.RefObject<number>; sx: number }) {
+function Rig({ motion }: { motion: MotionRef }) {
   const { camera, size } = useThree();
-  const st = useRef({ u: 0, px: 0, py: 0, tx: 0, ty: 0, fov: 55 });
-  const path = useMemo(() => buildPath(sx), [sx]);
-  const pos = useMemo(() => new THREE.Vector3(), []);
-  const look = useMemo(() => new THREE.Vector3(), []);
+  const pathname = usePathname();
+  const path = useRef(pathname);
+  path.current = pathname;
+  const s = useRef({ u: -1, px: 0, py: 0, tx: 0, ty: 0, fov: 46, shift: 0, t0: -1, view: "" });
+  const f = useMemo(() => sample(0), []);
+  const tmp = useMemo(() => new THREE.Vector3(), []);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
-      st.current.tx = (e.clientX / window.innerWidth) * 2 - 1;
-      st.current.ty = -((e.clientY / window.innerHeight) * 2 - 1);
+      s.current.tx = (e.clientX / window.innerWidth) * 2 - 1;
+      s.current.ty = -((e.clientY / window.innerHeight) * 2 - 1);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
-  useFrame((_, rawDt) => {
-    const s = st.current;
+  useFrame(({ clock }, rawDt) => {
+    const st = s.current;
     const dt = Math.min(rawDt, 0.05);
-    const el = document.documentElement;
-    const max = Math.max(1, el.scrollHeight - window.innerHeight);
-    const p = THREE.MathUtils.clamp(window.scrollY / max, 0, 1);
-    const [a, b] = range.current;
-    const target = a + (b - a) * p;
+    const m = motion.current ?? 1;
+    if (st.t0 < 0) st.t0 = clock.elapsedTime;
 
-    const prev = s.u;
-    s.u = THREE.MathUtils.damp(s.u, target, 2.6, dt);
-    s.px = THREE.MathUtils.damp(s.px, s.tx, 2, dt);
-    s.py = THREE.MathUtils.damp(s.py, s.ty, 2, dt);
-    journey.u = s.u;
+    const target = targetProgress(path.current);
+    if (st.u < 0) st.u = target;
+    const prev = st.u;
+    // critically-damped-style chase: soft start, soft stop, never rigid
+    st.u = THREE.MathUtils.damp(st.u, target, 2.4, dt);
+    st.px = THREE.MathUtils.damp(st.px, st.tx, 2, dt);
+    st.py = THREE.MathUtils.damp(st.py, st.ty, 2, dt);
+    journey.u = st.u;
+    const vel = (st.u - prev) / Math.max(dt, 0.001);
+    journey.vel = THREE.MathUtils.damp(journey.vel, vel, 5, dt);
 
-    const u = THREE.MathUtils.clamp(s.u, 0, 1);
-    // ease so the opening feels slow & majestic, the dive accelerates, the arrival settles
-    const t = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+    sample(st.u, f);
 
-    path.eye.getPoint(t, pos);
-    path.look.getPoint(t, look);
+    // intro: the galaxy rises into frame from far away
+    const e = 1 - Math.pow(1 - clamp((clock.elapsedTime - st.t0) / 3.6, 0, 1), 3);
+    const dist = f.pos.distanceTo(f.look);
+    const insideMix = smoothstep(st.u, 0.3, 0.55);
+    const par = (1 - insideMix * 0.55) * m;
 
-    const narrow = Math.min(1, size.width / size.height);
-    const inside = THREE.MathUtils.smoothstep(u, 0.3, 0.8);
-    const par = (1 - inside * 0.5) * (motion.current ?? 1);
-    pos.x += s.px * 0.9 * narrow * par;
-    pos.y += s.py * 0.5 * par;
-    look.x -= s.px * 0.5 * par;
+    camera.position.copy(f.pos).addScaledVector(f.fwd, -(1 - e) * 46);
+    camera.position.addScaledVector(f.right, st.px * 0.012 * dist * par + Math.sin(clock.elapsedTime * 0.17) * 0.004 * dist * m);
+    camera.position.addScaledVector(f.up, st.py * 0.008 * dist * par + Math.cos(clock.elapsedTime * 0.13) * 0.003 * dist * m);
+    tmp.copy(f.look).addScaledVector(f.right, -st.px * 0.006 * dist * par);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(tmp);
+    camera.rotateZ(f.roll * m - st.px * 0.012 * par);
 
-    camera.position.copy(pos);
-    camera.lookAt(look);
-    camera.rotateZ(Math.sin(u * 3.4) * 0.11 * (motion.current ?? 1) - s.px * 0.015 * par);
-
-    // speed-driven FOV kick = the feeling of warp when you scroll quickly
-    const vel = Math.abs(s.u - prev) / Math.max(dt, 0.001);
-    const fovTarget = 55 + Math.min(vel * 90, 16) * (motion.current ?? 1) + inside * 6;
-    s.fov = THREE.MathUtils.damp(s.fov, fovTarget, 4, dt);
+    // scroll speed adds a touch of lens stretch: you feel the warp
+    const kick = clamp(Math.abs(journey.vel) * 38, 0, 11) * m;
+    // portrait screens: widen the lens so the galaxy isn't cropped to its core
+    const asp = size.width / size.height;
+    const portrait = 1 + (clamp(1 / asp, 1, 1.9) - 1) * 0.6;
+    const baseFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(f.fov) / 2) * portrait));
+    st.fov = THREE.MathUtils.damp(st.fov, baseFov + kick + (1 - e) * 10, 4, dt);
     const cam = camera as THREE.PerspectiveCamera;
-    if (Math.abs(cam.fov - s.fov) > 0.01) {
-      cam.fov = s.fov;
+    if (Math.abs(cam.fov - st.fov) > 0.01) {
+      cam.fov = st.fov;
+      cam.updateProjectionMatrix();
+    }
+
+    // frame offset keeps the galaxy to the right of the headline on wide screens
+    const aspect = size.width / size.height;
+    const wide = clamp((aspect - 0.95) / 0.65, 0, 1);
+    st.shift = THREE.MathUtils.damp(st.shift, f.shift * wide, 6, dt);
+    const key = `${size.width}x${size.height}:${st.shift.toFixed(4)}`;
+    if (key !== st.view) {
+      st.view = key;
+      if (Math.abs(st.shift) < 0.0005) cam.clearViewOffset();
+      else cam.setViewOffset(size.width, size.height, -st.shift * size.width, 0, size.width, size.height);
       cam.updateProjectionMatrix();
     }
   });
   return null;
 }
 
-function Range({ z, ahead = 26, behind = 30, children }: { z: number; ahead?: number; behind?: number; children: ReactNode }) {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ camera }) => {
-    if (!ref.current) return;
-    const cz = camera.position.z;
-    ref.current.visible = cz < z + ahead && cz > z - behind;
+/** spins the galaxy (stars + arm haze); slows to a near-halt once we're inside so the clouds stay put */
+function Spinner({ motion, children }: { motion: MotionRef; children: ReactNode }) {
+  const g = useRef<THREE.Group>(null);
+  const angle = useRef(0.6);
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05);
+    const k = 1 - 0.96 * smoothstep(journey.u, U(2.4), U(3.6));
+    angle.current += dt * 0.05 * (motion.current ?? 1) * k;
+    if (g.current) g.current.rotation.y = angle.current;
   });
-  return <group ref={ref}>{children}</group>;
+  return <group ref={g}>{children}</group>;
 }
 
-function Scene({ motion }: { motion: React.RefObject<number> }) {
-  const range = useRef<[number, number]>([0, 1]);
-  const pathname = usePathname();
-  useEffect(() => {
-    range.current = rangeFor(pathname);
-  }, [pathname]);
+function CoreGlow() {
+  const a = useRef<THREE.Sprite>(null);
+  const b = useRef<THREE.Sprite>(null);
+  const c = useRef<THREE.Sprite>(null);
+  useFrame(() => {
+    // soften the bloom as we get close so it never whites-out the nebulae
+    const k = 1 - 0.9 * smoothstep(journey.u, 0.3, 0.7);
+    if (a.current) a.current.material.opacity = 0.24 * k;
+    if (b.current) b.current.material.opacity = 0.26 * k;
+    if (c.current) c.current.material.opacity = 0.34 * k;
+  });
+  return (
+    <>
+      <Glow ref={a} size={30} color="#7c5cff" opacity={0.24} />
+      <Glow ref={b} size={12} color="#67e8f9" opacity={0.34} />
+      <Glow ref={c} size={4.2} color="#d8f7ff" opacity={0.34} />
+    </>
+  );
+}
 
+function Arrival({ motion, scale }: { motion: MotionRef; scale: number }) {
+  const g = useRef<THREE.Group>(null);
+  const pos = useMemo(() => anchor(U(8), 14, 3.2, -0.2).toArray() as [number, number, number], []);
+  useFrame(() => {
+    if (g.current) g.current.visible = journey.u > U(6.2);
+  });
+  return (
+    <group ref={g} visible={false}>
+      <Orrery position={pos} motion={motion} scale={scale} />
+    </group>
+  );
+}
+
+function Scene({ motion }: { motion: MotionRef }) {
   const { size } = useThree();
   const mobile = size.width < 768;
-  const sx = mobile ? 0.42 : 1;
-  const gp = galaxyPos(sx);
+  const armPuffs = useArmPuffs(mobile ? 120 : 240);
+  const nebulae = usePathNebulae(mobile ? 0.6 : 1);
 
   return (
     <>
       <color attach="background" args={["#03020c"]} />
       <ambientLight intensity={0.45} />
-      <Rig range={range} motion={motion} sx={sx} />
-      <Stars count={mobile ? 3000 : 6500} motion={motion} />
-      <Nebulae />
-      <Galaxy count={mobile ? 26000 : 62000} position={gp} radius={GALAXY_RADIUS} motion={motion} />
-      {/* denser inner population so the interior feels alive when we arrive */}
-      <Galaxy count={mobile ? 9000 : 26000} position={gp} radius={15} motion={motion} glow={false} size={2.6} fadeIn />
-      <Dust count={mobile ? 160 : 320} position={gp} radius={GALAXY_RADIUS - 3} motion={motion} />
-      <Range z={0} ahead={30} behind={34}>
-        <Orrery position={[4.8 * sx, 0.4, 0]} motion={motion} />
-      </Range>
+      <Rig motion={motion} />
+      <Backdrop count={mobile ? 3500 : 8000} motion={motion} />
+      <Spinner motion={motion}>
+        <Galaxy count={mobile ? 38000 : 80000} />
+        <DiscHaze opacity={0.5} />
+        <PuffCloud puffs={armPuffs} motion={motion} fadeOut={[0.26, 0.48]} />
+        <CoreGlow />
+      </Spinner>
+      <PathDust count={mobile ? 1400 : 3200} motion={motion} />
+      <PuffCloud puffs={nebulae} motion={motion} />
+      <BrightStars motion={motion} />
+      <Comets motion={motion} count={mobile ? 7 : 9} />
+      <Arrival motion={motion} scale={mobile ? 0.7 : 1.05} />
     </>
   );
 }
@@ -200,9 +243,9 @@ export default function GalaxyCanvas() {
   return (
     <Boundary>
       <Canvas
-        dpr={[1, 1.6]}
-        camera={{ fov: 55, near: 0.1, far: 420, position: [0, 1.5, 18] }}
-        gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
+        dpr={[1, 1.75]}
+        camera={{ fov: 46, near: 0.1, far: 1400, position: [0, 62, 50] }}
+        gl={{ antialias: false, powerPreference: "high-performance", alpha: false }}
         style={{ position: "absolute", inset: 0 }}
       >
         <Scene motion={motion} />

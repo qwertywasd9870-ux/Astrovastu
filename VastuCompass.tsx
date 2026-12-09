@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 
 type Dir = { dir: string; ruler: string; tip: string };

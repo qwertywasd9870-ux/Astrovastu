@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { NAV, SERVICES, SITE, whatsappLink } from "@/lib/site";
 import { LogoMark } from "./Navbar";
 

@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/Link";
+import { usePathname } from "@/lib/nav";
 import { useEffect, useRef, useState } from "react";
 import { NAV, SITE } from "@/lib/site";
 

@@ -6,7 +6,7 @@ export const SITE = {
   owner: "Priti Vyas",
   role: "Astrologer & Vastu Expert",
   tagline: "Design Your Destiny",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.shreeastrovastu.in",
+  url: "https://www.shreeastrovastu.in",
   phoneDisplay: "+91 90999 64630",
   phoneTel: "+919099964630",
   whatsappNumber: "919099964630",

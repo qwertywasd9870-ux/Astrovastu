@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, type ReactNode, type ElementType } from "react";
 
 export default function Reveal({

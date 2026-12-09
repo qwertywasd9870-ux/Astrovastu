@@ -1,0 +1,425 @@
+import Link from "@/components/Link";
+import Reveal from "@/components/Reveal";
+import Chapter from "@/components/Chapter";
+import BookingForm from "@/components/BookingForm";
+import PaymentInfo from "@/components/PaymentInfo";
+import VastuCompass from "@/components/VastuCompass";
+import { Captions, ChapterLabel, Pinned, Telemetry } from "@/components/story";
+import { SectionHead, ServiceCard, TestimonialCard } from "@/components/ui";
+import { WhatsAppIcon } from "@/components/WhatsAppFloat";
+import { BENEFITS, DIRECTIONS, PROCESS, SERVICES, SITE, TESTIMONIALS, whatsappLink } from "@/lib/site";
+import { useSeo } from "@/lib/seo";
+
+const big = "font-display font-semibold leading-[1.02] tracking-tight text-white text-[clamp(2.4rem,6.4vw,5.6rem)]";
+
+export default function HomePage() {
+  useSeo({
+    title: "Astrologer & Vastu Expert in Vadodara | Shree AstroVastu – Priti Vyas",
+    description:
+      "Shree AstroVastu by Priti Vyas: trusted Vedic astrologer and Vastu consultant in Alkapuri, Vadodara. Janam Kundli, Kundli matching, home & business Vastu. Online and in-person consultations.",
+  });
+
+  return (
+    <>
+      {/* ═════════ 00 · HERO: the whole galaxy turns slowly beside the headline ═════════ */}
+      <Chapter from={0} to={0.5} className="relative flex min-h-screen items-center">
+        <div className="mx-auto w-full max-w-7xl px-6 pb-28 pt-32">
+          <div className="scrim relative max-w-3xl">
+            <Reveal>
+              <p className="eyebrow">Astrologer &amp; Vastu Expert · Alkapuri, Vadodara</p>
+            </Reveal>
+            <Reveal delay={120}>
+              <h1 className="mt-8 font-display text-[clamp(3.6rem,10.5vw,9.5rem)] font-semibold leading-[0.9] tracking-tight text-white">
+                Design
+                <br />
+                Your <span className="text-gradient italic">Destiny</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={260}>
+              <p className="lead mt-8 max-w-xl text-lg leading-relaxed md:text-xl">
+                Vedic astrology and Vastu Shastra consultations with{" "}
+                <strong className="font-semibold text-white">{SITE.owner}</strong>. Read your birth chart, harmonise your
+                space and choose the right moment, in person or online.
+              </p>
+            </Reveal>
+            <Reveal delay={380}>
+              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+                <Link href="/contact#book" className="btn btn-primary">
+                  Book Consultation
+                  <span aria-hidden>→</span>
+                </Link>
+                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
+                  WhatsApp {SITE.phoneDisplay}
+                </a>
+              </div>
+            </Reveal>
+            <Reveal delay={500}>
+              <dl className="mt-14 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">
+                {[
+                  [SITE.claims.families, "Families guided"],
+                  [SITE.claims.years, "Years of practice"],
+                  [
+                    <>
+                      {SITE.claims.rating}
+                      <span className="ml-1 text-xl text-cyan">★</span>
+                    </>,
+                    "Client rating",
+                  ],
+                ].map(([v, l]) => (
+                  <div key={l as string} className="glass rounded-2xl px-4 py-4 sm:px-5">
+                    <dt className="font-display text-3xl font-bold text-white sm:text-4xl">{v}</dt>
+                    <dd className="mt-1 font-mono text-[0.62rem] font-medium uppercase tracking-[0.16em] text-cyan sm:text-[0.66rem]">
+                      {l}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-3">
+          <span className="font-mono text-[0.64rem] font-medium uppercase tracking-[0.38em] text-mist/85">
+            Scroll to enter the galaxy
+          </span>
+          <span className="relative h-12 w-px overflow-hidden bg-white/20">
+            <span className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-cyan to-violet [animation:scroll-cue_2s_ease-in-out_infinite]" />
+          </span>
+        </div>
+      </Chapter>
+
+      {/* ═════════ 01 · The plane tilts toward a side view ═════════ */}
+      <Chapter from={0.5} to={1.9} className="mx-auto max-w-7xl px-6 py-24 md:py-40">
+        <div className="max-w-2xl">
+          <Reveal>
+            <ChapterLabel n="01">Why consult</ChapterLabel>
+          </Reveal>
+          <Reveal delay={80}>
+            <h2 className={`${big} mt-7`}>
+              Nine planets.
+              <br />
+              <span className="text-gradient italic">One clear path.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={160}>
+            <p className="lead mt-7 max-w-xl text-lg leading-relaxed md:text-xl">
+              The Navagraha shape the rhythm of your life: when to begin, when to wait, where to invest your energy. We
+              translate that sky into decisions you can act on.
+            </p>
+          </Reveal>
+        </div>
+        <div className="mt-14 grid max-w-3xl gap-4 sm:grid-cols-2">
+          {BENEFITS.map((b, i) => (
+            <Reveal key={b.title} delay={i * 90} className="h-full">
+              <div className="glass glass-strong glass-hover group relative h-full overflow-hidden rounded-3xl p-6">
+                <span className="index-num absolute right-5 top-3 text-5xl">0{i + 1}</span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan/40 bg-gradient-to-br from-cyan/20 to-violet/25 font-display text-2xl text-white shadow-[0_0_28px_-6px_rgba(46,230,255,0.7)]">
+                  {b.glyph}
+                </span>
+                <h3 className="mt-5 font-display text-[1.3rem] font-semibold leading-tight text-white">{b.title}</h3>
+                <p className="mt-2 text-[0.93rem] leading-relaxed text-mist/90">{b.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Chapter>
+
+      {/* ═════════ 02 · Interlude: edge-on, then the dive begins ═════════ */}
+      <Chapter from={1.9} to={3.3}>
+        <Pinned height={190} className="mx-auto w-full max-w-7xl px-6">
+          <div className="w-full">
+            <ChapterLabel n="02">The approach</ChapterLabel>
+            <Captions
+              className="mt-7 h-[14rem] max-w-4xl sm:h-[12rem] md:h-[15rem]"
+              lines={[
+                {
+                  from: 1.7,
+                  to: 2.55,
+                  node: (
+                    <h2 className={big}>
+                      Edge-on, the galaxy is a <span className="text-gradient italic">blade of light.</span>
+                    </h2>
+                  ),
+                },
+                {
+                  from: 2.55,
+                  to: 3.0,
+                  node: (
+                    <h2 className={big}>
+                      Every spark is a sun.
+                      <br />
+                      <span className="text-gradient italic">Every sun, a story.</span>
+                    </h2>
+                  ),
+                },
+                {
+                  from: 3.0,
+                  to: 3.6,
+                  node: (
+                    <h2 className={big}>
+                      Now, let&rsquo;s go <span className="text-gradient italic">inside.</span>
+                    </h2>
+                  ),
+                },
+              ]}
+            />
+            <div className="mt-6">
+              <Telemetry
+                items={[
+                  ["Disc diameter", "≈ 100,000 ly"],
+                  ["Stars in view", "≈ 100 billion"],
+                  ["Your sky", "One of them"],
+                ]}
+              />
+            </div>
+          </div>
+        </Pinned>
+      </Chapter>
+
+      {/* ═════════ 03 · Process: crossing the outer arm ═════════ */}
+      <Chapter from={3.3} to={4.5} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+        <div className="scrim relative">
+          <SectionHead eyebrow="How it works" title="Three steps from" accent="question to clarity" />
+        </div>
+        <div className="relative mt-16 grid gap-5 md:grid-cols-3">
+          <div className="pointer-events-none absolute left-[16%] right-[16%] top-7 hidden h-px bg-gradient-to-r from-cyan/0 via-cyan/70 to-violet/0 md:block" />
+          {PROCESS.map((p, i) => (
+            <Reveal key={p.step} delay={i * 130} className="h-full">
+              <div className="glass glass-strong relative h-full rounded-[1.75rem] px-8 pb-9 pt-14">
+                <span className="absolute left-1/2 top-0 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cyan/60 bg-[#06051f] font-mono text-lg font-semibold text-cyan shadow-[0_0_34px_-2px_rgba(46,230,255,0.85)]">
+                  {p.step}
+                </span>
+                <h3 className="text-center font-display text-[1.55rem] font-semibold leading-tight text-white">{p.title}</h3>
+                <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-mist/90">{p.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Chapter>
+
+      {/* ═════════ 04 · Services: inside the Nakshatra Nebula ═════════ */}
+      <Chapter from={4.5} to={5.5} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+        <div className="scrim relative">
+          <SectionHead
+            eyebrow="Consultation packages"
+            title="Guidance, priced"
+            accent="with clarity"
+            lead="Transparent fees, no hidden charges. Every package is available online or in person at our Alkapuri studio."
+          />
+        </div>
+        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {SERVICES.map((s, i) => (
+            <ServiceCard key={s.slug} s={s} delay={(i % 3) * 110} />
+          ))}
+          <Reveal delay={220} className="h-full">
+            <div className="glass glass-strong flex h-full flex-col items-center justify-center rounded-[1.75rem] border-dashed p-8 text-center">
+              <span className="animate-floaty text-5xl text-cyan [text-shadow:0_0_30px_rgba(46,230,255,.9)]">✦</span>
+              <p className="mt-5 font-display text-[1.7rem] font-semibold leading-tight text-white">Not sure which to choose?</p>
+              <p className="mt-3 text-[0.95rem] text-mist/90">Message us your question and we will recommend the right session.</p>
+              <a
+                href={whatsappLink("Namaste, could you help me choose the right consultation?")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost mt-7"
+              >
+                <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
+                Ask on WhatsApp
+              </a>
+            </div>
+          </Reveal>
+        </div>
+        <Reveal>
+          <p className="mt-10 text-center">
+            <Link
+              href="/services"
+              className="font-semibold text-cyan underline-offset-8 transition-colors hover:text-white hover:underline"
+            >
+              See everything included in each package →
+            </Link>
+          </p>
+        </Reveal>
+      </Chapter>
+
+      {/* ═════════ 05 · Interlude: the comet field ═════════ */}
+      <Chapter from={5.5} to={6.4}>
+        <Pinned height={200} className="mx-auto w-full max-w-7xl px-6">
+          <div className="w-full">
+            <ChapterLabel n="03">Comet field</ChapterLabel>
+            <Captions
+              className="mt-7 h-[17rem] max-w-4xl sm:h-[13rem] md:h-[16rem]"
+              lines={[
+                {
+                  from: 5.35,
+                  to: 5.95,
+                  node: (
+                    <>
+                      <h2 className={big}>
+                        Comets cross the sky,
+                        <br />
+                        <span className="text-gradient italic">right on time.</span>
+                      </h2>
+                    </>
+                  ),
+                },
+                {
+                  from: 5.95,
+                  to: 6.55,
+                  node: (
+                    <>
+                      <h2 className={big}>
+                        In Sanskrit: <span className="text-gradient italic">dhūmaketu</span>
+                        <span className="block text-[0.42em] font-medium leading-snug text-mist/90">
+                          &ldquo;the one with a smoky banner.&rdquo; Timing was always the language of the sky.
+                        </span>
+                      </h2>
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <div className="mt-6">
+              <Telemetry
+                items={[
+                  ["Tail length", "≈ 10 million km"],
+                  ["Composition", "Ice · dust · light"],
+                  ["Reading", "Muhurat, by the stars"],
+                ]}
+              />
+            </div>
+          </div>
+        </Pinned>
+      </Chapter>
+
+      {/* ═════════ 06 · Vastu: the Ishanya pillars ═════════ */}
+      <Chapter from={6.4} to={7.0} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+        <div className="glass glass-strong rounded-[2rem] p-6 md:p-12">
+          <div className="grid items-center gap-14 lg:grid-cols-2">
+            <Reveal>
+              <VastuCompass directions={DIRECTIONS} />
+            </Reveal>
+            <div>
+              <SectionHead
+                eyebrow="Vastu Shastra"
+                title="Where the cosmos"
+                accent="meets your home"
+                lead="The Vastu Purusha Mandala maps every space into 81 energy zones governed by the eight directions. Aligning rooms with these zones brings balance to how a space feels and functions."
+              />
+              <Reveal delay={150}>
+                <ul className="mt-9 space-y-3.5">
+                  {[
+                    "Entrances, kitchens, bedrooms and prayer rooms placed by direction",
+                    "Practical corrections that rarely need demolition",
+                    "Homes, shops, clinics, offices and factories",
+                  ].map((t) => (
+                    <li key={t} className="flex gap-3 text-[1rem] leading-snug text-mist/95">
+                      <span className="mt-0.5 text-cyan">✦</span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+              <Reveal delay={250}>
+                <Link
+                  href="/vastu-tips"
+                  className="mt-9 inline-block font-semibold text-cyan underline-offset-8 transition-colors hover:text-white hover:underline"
+                >
+                  Read Vastu tips →
+                </Link>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </Chapter>
+
+      {/* ═════════ 07 · Testimonials ═════════ */}
+      <Chapter from={7.0} to={7.5} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+        <div className="scrim relative">
+          <SectionHead eyebrow="Trusted by families" title="Words from those" accent="we have guided" center />
+        </div>
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
+          {TESTIMONIALS.slice(0, 3).map((t, i) => (
+            <TestimonialCard key={t.name} t={t} delay={i * 110} />
+          ))}
+        </div>
+        <Reveal>
+          <p className="mt-10 text-center">
+            <Link
+              href="/testimonials"
+              className="font-semibold text-cyan underline-offset-8 transition-colors hover:text-white hover:underline"
+            >
+              Read more client stories →
+            </Link>
+          </p>
+        </Reveal>
+      </Chapter>
+
+      {/* ═════════ 08 · Arrival: the Navagraha system ═════════ */}
+      <Chapter from={7.5} to={8}>
+        <Pinned height={170} className="mx-auto w-full max-w-7xl px-6">
+          <div className="scrim relative w-full max-w-2xl">
+            <ChapterLabel n="04">Arrival</ChapterLabel>
+            <h2 className={`${big} mt-7`}>
+              Welcome to <span className="text-gradient italic">your sky.</span>
+            </h2>
+            <p className="lead mt-6 max-w-lg text-lg md:text-xl">
+              Nine grahas, one chart, and a guide to read it with you. Choose a time and we will meet you there.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link href="/contact#book" className="btn btn-primary">
+                Book Consultation <span aria-hidden>→</span>
+              </Link>
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </Pinned>
+      </Chapter>
+
+      {/* ═════════ 09 · Booking ═════════ */}
+      <Chapter from={8} to={8} className="mx-auto max-w-7xl px-6 pb-20 pt-10">
+        <div id="book" className="grid scroll-mt-28 items-start gap-12 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-5">
+            <SectionHead
+              eyebrow="Begin your journey"
+              title="Book your"
+              accent="consultation"
+              lead="Share a few details and we will confirm your slot on WhatsApp. Online sessions are available from anywhere."
+            />
+            <Reveal delay={150}>
+              <div className="glass glass-strong rounded-[1.75rem] p-7">
+                <p className="font-display text-xl font-semibold text-white">Consultation hours</p>
+                <ul className="mt-4 space-y-3">
+                  {SITE.hours.map((h) => (
+                    <li
+                      key={h.day}
+                      className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-b border-white/10 pb-3 last:border-0 last:pb-0"
+                    >
+                      <span className="font-semibold text-white">{h.day}</span>
+                      <span className="text-right text-cyan">{h.time}</span>
+                      <span className="w-full text-sm text-mist/80">{h.note}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 text-sm text-mist/90">
+                  {SITE.address.full} ·{" "}
+                  <a href={`tel:${SITE.phoneTel}`} className="font-semibold text-white hover:text-cyan">
+                    {SITE.phoneDisplay}
+                  </a>
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={250}>
+              <PaymentInfo compact />
+            </Reveal>
+          </div>
+          <Reveal className="lg:col-span-7" delay={120}>
+            <BookingForm id="book-form" />
+          </Reveal>
+        </div>
+      </Chapter>
+    </>
+  );
+}

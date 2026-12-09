@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import Reveal from "./Reveal";
 import { SITE, Service, Testimonial, formatINR, whatsappLink } from "@/lib/site";

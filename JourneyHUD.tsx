@@ -1,12 +1,11 @@
-"use client";
-
 import { useEffect, useRef } from "react";
-import { journey, zoneFor, ZONES } from "./three/journey";
+import { POSES, journey, zoneFor } from "@/lib/journey";
+import { usePathname } from "@/lib/nav";
 
-/** Distance to the galactic core, falling on a log scale as you dive in. */
+/** Distance to the home star, falling on a log scale as you dive in. */
 function lightYears(u: number) {
-  const from = 26000;
-  const to = 800;
+  const from = 90000;
+  const to = 4;
   return Math.round(from * Math.pow(to / from, Math.min(1, Math.max(0, u))));
 }
 
@@ -19,21 +18,25 @@ export default function JourneyHUD() {
   const dot = useRef<HTMLDivElement>(null);
   const zone = useRef<HTMLSpanElement>(null);
   const dist = useRef<HTMLSpanElement>(null);
+  const idx = useRef<HTMLSpanElement>(null);
   const ticks = useRef<(HTMLSpanElement | null)[]>([]);
+  const pathname = usePathname();
 
   useEffect(() => {
     let raf = 0;
-    let lastZone = "";
+    let last = "";
     const tick = () => {
       const u = journey.u;
       if (fill.current) fill.current.style.transform = `scaleY(${u})`;
       if (dot.current) dot.current.style.top = `${u * 100}%`;
       const z = zoneFor(u);
-      if (z.name !== lastZone) {
-        lastZone = z.name;
-        if (zone.current) zone.current.textContent = z.name;
+      if (z.id !== last) {
+        last = z.id;
+        if (zone.current) zone.current.textContent = z.zone;
+        const n = POSES.findIndex((p) => p.id === z.id);
+        if (idx.current) idx.current.textContent = `${String(n + 1).padStart(2, "0")} / ${String(POSES.length).padStart(2, "0")}`;
         ticks.current.forEach((t, i) => {
-          if (t) t.dataset.on = ZONES[i].name === z.name ? "1" : "0";
+          if (t) t.dataset.on = i === n ? "1" : "0";
         });
       }
       if (dist.current) dist.current.textContent = `${lightYears(u).toLocaleString("en-IN")} ly`;
@@ -46,37 +49,45 @@ export default function JourneyHUD() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 select-none items-stretch gap-3 xl:flex"
+      className={`pointer-events-none fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 select-none items-stretch gap-4 transition-opacity duration-700 min-[1440px]:flex ${
+        pathname === "/" ? "opacity-100" : "opacity-60"
+      }`}
     >
-      <div className="flex flex-col items-end justify-between py-1 text-right">
+      <div className="hidden w-44 flex-col items-end justify-between py-1 text-right font-mono min-[1800px]:flex">
         <div>
-          <p className="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-cyan">Core distance</p>
-          <span ref={dist} className="font-display text-lg tabular-nums text-white">
-            26,000 ly
+          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Waypoint</p>
+          <span ref={idx} className="text-sm tabular-nums text-white">
+            01 / 09
           </span>
         </div>
         <div>
-          <p className="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-violet/90">Region</p>
-          <span ref={zone} className="font-display text-sm text-lilac">
-            Outer Halo
+          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Region</p>
+          <span ref={zone} className="text-[0.78rem] leading-tight text-cyan">
+            Milky Way · Face-on
+          </span>
+        </div>
+        <div>
+          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Distance to home star</p>
+          <span ref={dist} className="text-sm tabular-nums text-white">
+            90,000 ly
           </span>
         </div>
       </div>
 
-      <div className="relative h-56 w-px bg-white/15">
+      <div className="relative h-60 w-px bg-white/15">
         <div
           ref={fill}
           className="absolute inset-0 origin-top bg-gradient-to-b from-cyan via-sky to-violet shadow-[0_0_12px_rgba(34,211,238,.9)]"
           style={{ transform: "scaleY(0)" }}
         />
-        {ZONES.map((z, i) => (
+        {POSES.map((p, i) => (
           <span
-            key={z.name}
+            key={p.id}
             ref={(el) => {
               ticks.current[i] = el;
             }}
             className="hud-tick absolute -left-1 h-px w-3 bg-white/40"
-            style={{ top: `${Math.min(100, (i / (ZONES.length - 1)) * 100)}%` }}
+            style={{ top: `${(i / (POSES.length - 1)) * 100}%` }}
           />
         ))}
         <div

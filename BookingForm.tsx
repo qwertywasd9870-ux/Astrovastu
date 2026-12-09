@@ -1,6 +1,5 @@
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { SERVICES, SITE, formatINR, whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "./WhatsAppFloat";
 
@@ -21,10 +20,11 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
+  const [params] = useSearchParams();
   useEffect(() => {
-    const s = new URLSearchParams(window.location.search).get("service");
+    const s = params.get("service");
     if (s && SERVICES.some((x) => x.slug === s)) setService(s);
-  }, []);
+  }, [params]);
 
   const today = useMemo(() => {
     const d = new Date();
@@ -38,21 +38,25 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    const digits = phone.replace(/\D/g, "");
+    if (name.trim().length < 2) return setError("Please enter your name.");
+    if (digits.length < 10 || digits.length > 13) return setError("Please enter a valid phone number.");
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) return setError("Please enter a valid email address.");
     setLoading(true);
+    // Static site: no server round-trip. We generate a reference and hand the request over to WhatsApp.
+    await new Promise((r) => setTimeout(r, 650));
+    const id = Math.floor(10000 + Math.random() * 89999);
     try {
-      const res = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, email, service, mode, preferredDate: date, preferredSlot: slot, message }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
-      setResult({ id: data.id, amount: data.amount, service: data.service });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setLoading(false);
+      const prev = JSON.parse(localStorage.getItem("sav-bookings") || "[]");
+      localStorage.setItem(
+        "sav-bookings",
+        JSON.stringify([...prev, { id, name, phone, email, service, mode, date, slot, message }].slice(-20)),
+      );
+    } catch {
+      /* storage unavailable: ignore */
     }
+    setResult({ id, amount: selected.price, service: selected.name });
+    setLoading(false);
   }
 
   if (result) {
