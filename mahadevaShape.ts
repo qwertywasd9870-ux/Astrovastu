@@ -1,7 +1,8 @@
 import * as THREE from "three";
+import { ornaments, paintShiva } from "./shivaMask";
 
 /**
- * Mahadeva, drawn in stars.
+ * Mahadeva, drawn in stars (the figure itself is authored in shivaMask.ts).
  *
  * There is no image anywhere in this scene. The figure is authored as a hidden 2D mask that is only ever
  * *sampled* (never shown), then rebuilt out of the same ingredients as the rest of the universe:
@@ -99,99 +100,13 @@ function drawMask(): ImageData {
   c.height = MH * MS;
   const g = c.getContext("2d", { willReadFrequently: true })!;
   g.scale(MS, MS);
-  g.fillStyle = "#fff";
-  g.strokeStyle = "#fff";
-  g.lineCap = "round";
-  g.lineJoin = "round";
-
-  const ell = (x: number, y: number, rx: number, ry: number) => {
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    g.fill();
-  };
-  const stroke = (w: number, draw: () => void) => {
-    g.lineWidth = w;
-    g.beginPath();
-    draw();
-    g.stroke();
-  };
-
-  // head, jata topknot and its tip
-  ell(512, 302, 64, 80);
-  ell(512, 205, 52, 64);
-  ell(512, 148, 17, 28);
-  // locks of hair falling over the shoulders
-  for (const m of [-1, 1]) {
-    stroke(30, () => {
-      g.moveTo(CX + m * 52, 250);
-      g.bezierCurveTo(CX + m * 92, 300, CX + m * 122, 380, CX + m * 140, 470);
-    });
-    stroke(18, () => {
-      g.moveTo(CX + m * 40, 215);
-      g.bezierCurveTo(CX + m * 100, 235, CX + m * 135, 330, CX + m * 160, 450);
-    });
-  }
-  // neck
-  g.fillRect(482, 350, 60, 96);
-  // torso: broad shoulders tapering to the waist
-  g.beginPath();
-  g.moveTo(348, 478);
-  g.quadraticCurveTo(512, 416, 676, 478);
-  g.bezierCurveTo(694, 566, 646, 656, 626, 750);
-  g.lineTo(398, 750);
-  g.bezierCurveTo(378, 656, 330, 566, 348, 478);
-  g.fill();
-  // arms resting on the knees
-  for (const m of [-1, 1]) {
-    stroke(64, () => {
-      g.moveTo(CX + m * 164, 500);
-      g.quadraticCurveTo(CX + m * 252, 565, CX + m * 250, 662);
-    });
-    stroke(54, () => {
-      g.moveTo(CX + m * 250, 662);
-      g.bezierCurveTo(CX + m * 262, 730, CX + m * 292, 770, CX + m * 288, 808);
-    });
-    ell(CX + m * 288, 812, 40, 36);
-  }
-  // crossed legs: a broad lotus seat
-  ell(512, 896, 392, 112);
-  ell(160, 884, 88, 84);
-  ell(864, 884, 88, 84);
-  ell(512, 972, 252, 52);
-  g.fillRect(398, 730, 228, 120);
-  // trishula
-  stroke(13, () => {
-    g.moveTo(985, 300);
-    g.lineTo(985, 1042);
+  // the figure itself (jata, face, snake, mudra hands, dhoti, trishula…) lives in shivaMask
+  paintShiva(g, (w, h) => {
+    const m = document.createElement("canvas");
+    m.width = w;
+    m.height = h;
+    return m;
   });
-  stroke(12, () => {
-    g.moveTo(985, 292);
-    g.lineTo(985, 104);
-  });
-  for (const m of [-1, 1]) {
-    stroke(11, () => {
-      g.moveTo(985, 262);
-      g.bezierCurveTo(985 + m * 58, 262, 985 + m * 66, 200, 985 + m * 52, 138);
-    });
-  }
-  ell(985, 436, 16, 30); // damaru
-  ell(985, 384, 22, 8);
-
-  // crescent moon, cut on its own layer so it doesn't bite into the hair
-  const mc = document.createElement("canvas");
-  mc.width = 140;
-  mc.height = 140;
-  const mg = mc.getContext("2d")!;
-  mg.fillStyle = "#fff";
-  mg.beginPath();
-  mg.arc(60, 70, 46, 0, Math.PI * 2);
-  mg.fill();
-  mg.globalCompositeOperation = "destination-out";
-  mg.beginPath();
-  mg.arc(78, 58, 40, 0, Math.PI * 2);
-  mg.fill();
-  g.drawImage(mc, 566, 118);
-
   return g.getImageData(0, 0, c.width, c.height);
 }
 
@@ -221,6 +136,12 @@ const STAR_DEFS: StarDef[] = [
   ["footL", 272, 986, 1.5, "#b4a2ff"],
   ["footR", 752, 986, 1.5, "#b4a2ff"],
   ["seat", 512, 1006, 1.9, "#c9b8ff"],
+  ["jataL", 214, 292, 1.3, "#bff6ff"],
+  ["jataR", 806, 292, 1.3, "#bff6ff"],
+  ["jataL2", 204, 378, 1.0, "#a8ecff"],
+  ["jataR2", 826, 380, 1.0, "#a8ecff"],
+  ["kunL", 444, 356, 1.0, "#ffffff"],
+  ["kunR", 580, 356, 1.0, "#ffffff"],
   ["triBase", 985, 1042, 1.4, "#b4a2ff"],
   ["triMid", 985, 690, 1.2, "#9db8ff"],
   ["triDam", 985, 436, 1.3, "#8fd8ff"],
@@ -361,6 +282,20 @@ export function buildMahadeva(dustCount: number): Mahadeva {
       const x = a[1] + (b[1] - a[1]) * f;
       const y = a[2] + (b[2] - a[2]) * f;
       beads.add(wx(x), wy(y), 0.3, col, 0.2 + r() * 0.08, ta + (tb - ta) * f, r());
+    }
+  }
+
+  /* ---- jewellery & iconography: tripundra, closed eyes, Vasuki's coils, rudraksha mala, kundala, armbands ---- */
+  const orn = ornaments();
+  for (const b of orn.beads) {
+    beads.add(wx(b.x), wy(b.y), 0.45, C(b.color), b.size, igniteAt(b.x, b.y) + 0.03, r());
+  }
+  for (const l of orn.lines) {
+    const col = C(l.color);
+    for (let i = 1; i < l.pts.length; i++) {
+      const [x0, y0] = l.pts[i - 1];
+      const [x1, y1] = l.pts[i];
+      lines.add([wx(x0), wy(y0), 0.45], [wx(x1), wy(y1), 0.45], col, igniteAt(x0, y0) + 0.03, igniteAt(x1, y1) + 0.03);
     }
   }
 
