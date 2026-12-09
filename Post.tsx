@@ -1,16 +1,14 @@
-import { useParams } from "react-router-dom";
+"use client";
+
 import Link from "@/components/Link";
 import Reveal from "@/components/Reveal";
 import { CtaBand } from "@/components/ui";
 import { POSTS, getPost } from "@/lib/posts";
 import { SITE, whatsappLink } from "@/lib/site";
-import { useSeo } from "@/lib/seo";
 import NotFound from "./NotFound";
 
-export default function PostPage() {
-  const { slug = "" } = useParams();
+export default function PostPage({ slug }: { slug: string }) {
   const post = getPost(slug);
-  useSeo({ title: post?.title ?? "Article not found", description: post?.description });
   if (!post) return <NotFound />;
 
   const related = POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);

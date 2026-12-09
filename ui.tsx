@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import Reveal from "./Reveal";

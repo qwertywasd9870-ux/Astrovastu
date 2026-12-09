@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "@/components/Link";
 import { usePathname } from "@/lib/nav";
 import { useEffect, useRef, useState } from "react";

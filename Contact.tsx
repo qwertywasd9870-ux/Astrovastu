@@ -1,23 +1,16 @@
+"use client";
+
 import Reveal from "@/components/Reveal";
-import { useSeo } from "@/lib/seo";
 import BookingForm from "@/components/BookingForm";
 import PaymentInfo from "@/components/PaymentInfo";
 import { PageHero } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/WhatsAppFloat";
 import { SITE, whatsappLink } from "@/lib/site";
 
-const metadata = {
-  title: "Contact & Book Consultation: Alkapuri, Vadodara",
-  description:
-    "Contact Shree AstroVastu at 402, Vidhi Square, Alkapuri, Vadodara. Call or WhatsApp +91 90999 64630 to book an online or in-person astrology and Vastu consultation.",
-  alternates: { canonical: "/contact" },
-};
-
 const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.mapQuery)}&output=embed`;
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.mapQuery)}`;
 
 export default function ContactPage() {
-  useSeo(metadata);
   return (
     <>
       <PageHero

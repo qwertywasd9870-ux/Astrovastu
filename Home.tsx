@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "@/components/Link";
 import Reveal from "@/components/Reveal";
 import Chapter from "@/components/Chapter";
@@ -8,17 +10,11 @@ import { Captions, ChapterLabel, Pinned, Telemetry } from "@/components/story";
 import { SectionHead, ServiceCard, TestimonialCard } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/WhatsAppFloat";
 import { BENEFITS, DIRECTIONS, PROCESS, SERVICES, SITE, TESTIMONIALS, formatINR, whatsappLink } from "@/lib/site";
-import { useSeo } from "@/lib/seo";
 
 const big = "font-display font-semibold leading-[1.04] tracking-tight text-white text-[clamp(2.1rem,6.4vw,5.2rem)]";
 const sub = "lead mt-5 max-w-2xl text-base leading-relaxed sm:text-lg md:text-xl";
 
 export default function HomePage() {
-  useSeo({
-    title: "Astrologer & Vastu Expert in Vadodara | Shree AstroVastu – Priti Vyas",
-    description:
-      "Shree AstroVastu by Priti Vyas: trusted Vedic astrologer and Vastu consultant in Alkapuri, Vadodara. Janam Kundli, Kundli matching, home & business Vastu. Online and in-person consultations.",
-  });
 
   return (
     <>
@@ -363,7 +359,7 @@ export default function HomePage() {
         </Reveal>
       </Chapter>
 
-      {/* ═════════ 08 · Arrival: the Navagraha system ═════════ */}
+      {/* ═════════ 08 · Arrival: Mahadev waits at the end of the nebula ═════════ */}
       <Chapter from={5.7} to={6}>
         <Pinned height={170} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
           <div className="scrim relative w-full max-w-2xl">

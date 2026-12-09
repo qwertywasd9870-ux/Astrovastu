@@ -1,3 +1,5 @@
+"use client";
+
 import { SITE, whatsappLink } from "@/lib/site";
 
 export default function PaymentInfo({ compact = false }: { compact?: boolean }) {

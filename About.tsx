@@ -1,15 +1,9 @@
+"use client";
+
 import Link from "@/components/Link";
-import { useSeo } from "@/lib/seo";
 import Reveal from "@/components/Reveal";
 import { CtaBand, PageHero, SectionHead } from "@/components/ui";
 import { SITE } from "@/lib/site";
-
-const metadata = {
-  title: "About Priti Vyas: Astrologer & Vastu Expert in Vadodara",
-  description:
-    "Meet Priti Vyas, Vedic astrologer and Vastu consultant at Shree AstroVastu, Alkapuri, Vadodara. Learn about her experience, expertise and her philosophy of practical, compassionate guidance.",
-  alternates: { canonical: "/about" },
-};
 
 const EXPERTISE = [
   ["Janam Kundli & Dasha Analysis", "Birth chart interpretation, planetary periods, yogas and timing."],
@@ -28,7 +22,6 @@ const PHILOSOPHY = [
 ];
 
 export default function AboutPage() {
-  useSeo(metadata);
   return (
     <>
       <PageHero

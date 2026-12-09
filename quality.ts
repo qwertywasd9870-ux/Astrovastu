@@ -30,8 +30,18 @@ export type Quality = {
   dprMax: number;
   /** diffraction-spike stars */
   spikes: number;
-  /** render the Navagraha orrery at the end of the flight */
-  orrery: boolean;
+  /** Mahadev: the meditating Shiva silhouette (hero + finale) */
+  shiva: boolean;
+  /** shooting-star pool size */
+  meteors: number;
+  /** scroll-choreographed comet flybys */
+  comets: number;
+  /** self-propelled far-field comets that cross the sky on their own */
+  ambientComets: number;
+  /** tumbling asteroids along the flight */
+  asteroids: number;
+  /** supernova flare + shockwave events */
+  pulses: boolean;
   /** mouse / gyro-less pointer parallax */
   parallax: boolean;
 };
@@ -48,7 +58,12 @@ export const TIERS: Record<TierName, Quality> = {
     skyOctaves: 6,
     dprMax: 2,
     spikes: 9,
-    orrery: true,
+    shiva: true,
+    meteors: 8,
+    comets: 8,
+    ambientComets: 2,
+    asteroids: 150,
+    pulses: true,
     parallax: true,
   },
   high: {
@@ -62,7 +77,12 @@ export const TIERS: Record<TierName, Quality> = {
     skyOctaves: 5,
     dprMax: 1.75,
     spikes: 9,
-    orrery: true,
+    shiva: true,
+    meteors: 7,
+    comets: 8,
+    ambientComets: 2,
+    asteroids: 110,
+    pulses: true,
     parallax: true,
   },
   medium: {
@@ -76,7 +96,12 @@ export const TIERS: Record<TierName, Quality> = {
     skyOctaves: 5,
     dprMax: 1.5,
     spikes: 6,
-    orrery: true,
+    shiva: true,
+    meteors: 5,
+    comets: 6,
+    ambientComets: 1,
+    asteroids: 64,
+    pulses: true,
     parallax: true,
   },
   low: {
@@ -90,7 +115,12 @@ export const TIERS: Record<TierName, Quality> = {
     skyOctaves: 4,
     dprMax: 1.15,
     spikes: 4,
-    orrery: false,
+    shiva: true,
+    meteors: 3,
+    comets: 3,
+    ambientComets: 1,
+    asteroids: 0,
+    pulses: false,
     parallax: false,
   },
   // no WebGL canvas at all: a hand-painted CSS nebula takes over
@@ -105,7 +135,12 @@ export const TIERS: Record<TierName, Quality> = {
     skyOctaves: 0,
     dprMax: 1,
     spikes: 0,
-    orrery: false,
+    shiva: false,
+    meteors: 0,
+    comets: 0,
+    ambientComets: 0,
+    asteroids: 0,
+    pulses: false,
     parallax: false,
   },
 };

@@ -1,3 +1,5 @@
+"use client";
+
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -10,7 +12,7 @@ type MotionRef = React.RefObject<number>;
 /* ------------------------------------------------------------------ */
 
 let cachedSpike: THREE.CanvasTexture | null = null;
-function useSpikeTexture() {
+export function useSpikeTexture() {
   return useMemo(() => {
     if (cachedSpike) return cachedSpike;
     const S = 256;

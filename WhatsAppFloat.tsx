@@ -1,3 +1,5 @@
+"use client";
+
 import { SITE, whatsappLink } from "@/lib/site";
 
 export function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) {

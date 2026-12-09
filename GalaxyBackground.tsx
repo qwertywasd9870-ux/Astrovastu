@@ -1,3 +1,5 @@
+"use client";
+
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { journey } from "@/lib/journey";
 import { usePathname } from "@/lib/nav";

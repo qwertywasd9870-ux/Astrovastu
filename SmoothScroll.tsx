@@ -1,11 +1,13 @@
+"use client";
+
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 import { scroller, scrollToTop } from "@/lib/scroll";
 
 /** Inertial smooth scrolling + scroll reset on route change. */
 export default function SmoothScroll() {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 import { POSES, journey, zoneFor } from "@/lib/journey";
 import { usePathname } from "@/lib/nav";

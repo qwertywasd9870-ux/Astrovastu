@@ -1,15 +1,9 @@
+"use client";
+
 import Reveal from "@/components/Reveal";
-import { useSeo } from "@/lib/seo";
 import PaymentInfo from "@/components/PaymentInfo";
 import { CtaBand, PageHero, SectionHead, ServiceCard } from "@/components/ui";
 import { SERVICES, SITE, formatINR, whatsappLink } from "@/lib/site";
-
-const metadata = {
-  title: "Astrology & Vastu Services and Pricing in Vadodara",
-  description:
-    "Consultation packages by Shree AstroVastu, Vadodara: Janam Kundli ₹1,100, Kundli Matching ₹1,500, Business Vastu ₹3,500, Astrology + Vastu Combo ₹5,100 and Yearly Membership ₹11,000. Online & in-person.",
-  alternates: { canonical: "/services" },
-};
 
 const servicesLd = {
   "@context": "https://schema.org",
@@ -29,7 +23,6 @@ const servicesLd = {
 };
 
 export default function ServicesPage() {
-  useSeo(metadata);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesLd) }} />

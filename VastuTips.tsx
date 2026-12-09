@@ -1,21 +1,14 @@
+"use client";
+
 import Link from "@/components/Link";
-import { useSeo } from "@/lib/seo";
 import Reveal from "@/components/Reveal";
 import { CtaBand, PageHero, SectionHead } from "@/components/ui";
 import { POSTS } from "@/lib/posts";
 import { DIRECTIONS } from "@/lib/site";
 
-const metadata = {
-  title: "Vastu Tips & Astrology Articles for Vadodara Homes",
-  description:
-    "Practical Vastu Shastra tips and Vedic astrology guides from Priti Vyas: main entrance direction, kitchen Vastu, business Vastu, Janam Kundli and Kundli matching explained.",
-  alternates: { canonical: "/vastu-tips" },
-};
-
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 export default function VastuTipsPage() {
-  useSeo(metadata);
   const [featured, ...rest] = POSTS;
   return (
     <>

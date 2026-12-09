@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Instrument_Serif, Manrope, Space_Grotesk } from "next/font/google";
+import { Inter, Instrument_Serif, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import GalaxyBackground from "@/components/three/GalaxyBackground";
+import Cosmos from "@/components/Cosmos";
+import SmoothScroll from "@/components/SmoothScroll";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
@@ -22,7 +23,8 @@ const accent = Instrument_Serif({
   variable: "--font-instrument",
   display: "swap",
 });
-const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jetbrains", display: "swap" });
 
 const title = "Astrologer & Vastu Expert in Vadodara | Shree AstroVastu – Priti Vyas";
 const description =
@@ -117,7 +119,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${accent.variable} ${sans.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${accent.variable} ${sans.variable} ${mono.variable}`}>
       <head>
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important;filter:none!important}`}</style>
@@ -125,7 +127,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
-        <GalaxyBackground />
+        <SmoothScroll />
+        <Cosmos />
         <JourneyHUD />
         <Navbar />
         <div className="relative z-10 flex min-h-screen flex-col">

@@ -1,17 +1,10 @@
+"use client";
+
 import Reveal from "@/components/Reveal";
-import { useSeo } from "@/lib/seo";
 import { CtaBand, PageHero, Stars, TestimonialCard } from "@/components/ui";
 import { SITE, TESTIMONIALS } from "@/lib/site";
 
-const metadata = {
-  title: "Client Reviews & Testimonials: Astrologer in Vadodara",
-  description:
-    "Read reviews from clients of Shree AstroVastu, Alkapuri, Vadodara: Janam Kundli, Kundli matching, home and business Vastu consultations with Priti Vyas.",
-  alternates: { canonical: "/testimonials" },
-};
-
 export default function TestimonialsPage() {
-  useSeo(metadata);
   return (
     <>
       <PageHero

@@ -1,3 +1,5 @@
+"use client";
+
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
@@ -6,7 +8,10 @@ import { Backdrop, DiscHaze, Galaxy, Glow, PathDust } from "./particles";
 import { PuffCloud, useArmPuffs } from "./nebula";
 import { NebulaDust, NebulaSky } from "./sky";
 import { BrightStars } from "./brightStars";
-import { Orrery } from "./objects";
+import { Comets } from "./comets";
+import { AmbientComets, CosmicPulse, ShootingStars } from "./streaks";
+import { Asteroids } from "./asteroids";
+import { Shiva } from "./shiva";
 import { anchor, sample } from "./path";
 import { U, journey } from "@/lib/journey";
 import { targetProgress } from "@/lib/progress";
@@ -22,7 +27,10 @@ type MotionRef = React.RefObject<number>;
  *   orbit   → we swing round the arm
  *   dive    → …then commit: glittering dust streams past
  *   nebula / deep → a deep neon nebula blooms around us
- *   home    → arrive at the Navagraha system: your sky, your chart
+ *   home    → arrive before Mahadev, waiting at the end of the nebula
+ *
+ * Along the way: shooting stars, far comets that cross the sky on their own, scroll-choreographed
+ * comet flybys, a tumbling asteroid belt and supernova pulses. Shiva sits at the galaxy's heart in the hero.
  *
  * The galaxy only ever spins; the camera does all the travelling, so scrolling reads as a true zoom.
  */
@@ -152,19 +160,6 @@ function GalaxyFade({ target }: { target: React.RefObject<THREE.Points | null> }
   return null;
 }
 
-function Arrival({ motion, scale }: { motion: MotionRef; scale: number }) {
-  const g = useRef<THREE.Group>(null);
-  const pos = useMemo(() => anchor(U(6), 14, 3.2, -0.2).toArray() as [number, number, number], []);
-  useFrame(() => {
-    if (g.current) g.current.visible = journey.u > U(4.4);
-  });
-  return (
-    <group ref={g} visible={false}>
-      <Orrery position={pos} motion={motion} scale={scale} />
-    </group>
-  );
-}
-
 /**
  * Frame-time governor. After the warm-up (shader compiles, intro) it averages
  * ~2 s of frames; if the device can't hold ~40fps the tier steps down and the
@@ -194,7 +189,6 @@ function Governor({ onSlow }: { onSlow: (fps: number) => void }) {
 function Scene({ motion, q, onSlow, governed }: { motion: MotionRef; q: Quality; onSlow: (fps: number) => void; governed: boolean }) {
   const armPuffs = useArmPuffs(q.armPuffs);
   const galaxy = useRef<THREE.Points>(null);
-  const mobileScale = q.name === "low" || q.name === "medium" ? 0.7 : 1.05;
 
   return (
     <>
@@ -214,7 +208,14 @@ function Scene({ motion, q, onSlow, governed }: { motion: MotionRef; q: Quality;
       <PathDust count={q.pathDust} motion={motion} />
       <NebulaDust count={q.nebulaDust} motion={motion} />
       <BrightStars motion={motion} count={q.spikes} />
-      {q.orrery && <Arrival motion={motion} scale={mobileScale} />}
+      {/* the sky is alive: things happen even while you read */}
+      <ShootingStars motion={motion} count={q.meteors} />
+      <AmbientComets motion={motion} count={q.ambientComets} />
+      {q.pulses && <CosmicPulse motion={motion} />}
+      {/* and the flight is eventful: comets, an asteroid belt, and Mahadev */}
+      <Comets motion={motion} count={q.comets} />
+      <Asteroids motion={motion} count={q.asteroids} />
+      {q.shiva && <Shiva motion={motion} tier={q.name} />}
     </>
   );
 }

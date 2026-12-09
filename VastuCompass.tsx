@@ -1,4 +1,9 @@
+"use client";
+
 import { useEffect, useState } from "react";
+
+/** round trig output so server and browser agree to the last digit */
+const r2 = (n: number) => Math.round(n * 100) / 100;
 
 type Dir = { dir: string; ruler: string; tip: string };
 
@@ -72,10 +77,10 @@ export default function VastuCompass({ directions }: { directions: readonly Dir[
           return (
             <line
               key={k}
-              x1={200 + Math.sin(a) * r1}
-              y1={200 - Math.cos(a) * r1}
-              x2={200 + Math.sin(a) * 190}
-              y2={200 - Math.cos(a) * 190}
+              x1={r2(200 + Math.sin(a) * r1)}
+              y1={r2(200 - Math.cos(a) * r1)}
+              x2={r2(200 + Math.sin(a) * 190)}
+              y2={r2(200 - Math.cos(a) * 190)}
               stroke={long ? "#2ee6ff" : "#8fa0ff"}
               strokeOpacity={long ? 0.9 : 0.35}
               strokeWidth={long ? 1.6 : 1}
@@ -98,8 +103,8 @@ export default function VastuCompass({ directions }: { directions: readonly Dir[
       {/* direction nodes */}
       {directions.map((d, k) => {
         const a = ((BEARING[d.dir] ?? 0) * Math.PI) / 180;
-        const x = 50 + 41.5 * Math.sin(a);
-        const y = 50 - 41.5 * Math.cos(a);
+        const x = r2(50 + 41.5 * Math.sin(a));
+        const y = r2(50 - 41.5 * Math.cos(a));
         const on = k === i;
         return (
           <button
