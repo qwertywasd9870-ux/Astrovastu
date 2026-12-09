@@ -1,4 +1,3 @@
-"use client";
 
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -11,9 +10,10 @@ import { BrightStars } from "./brightStars";
 import { Comets } from "./comets";
 import { AmbientComets, CosmicPulse, ShootingStars } from "./streaks";
 import { Asteroids } from "./asteroids";
-import { Shiva } from "./shiva";
-import { anchor, sample } from "./path";
-import { U, journey } from "@/lib/journey";
+import { Mahadeva } from "./Mahadeva";
+import { sample } from "./path";
+import { U, U6, journey } from "@/lib/journey";
+import { boot } from "@/lib/boot";
 import { targetProgress } from "@/lib/progress";
 import { TIERS, stepDown, type Quality, type TierName } from "@/lib/quality";
 
@@ -27,10 +27,13 @@ type MotionRef = React.RefObject<number>;
  *   orbit   → we swing round the arm
  *   dive    → …then commit: glittering dust streams past
  *   nebula / deep → a deep neon nebula blooms around us
- *   home    → arrive before Mahadev, waiting at the end of the nebula
+ *   home    → settle in the nebula's heart, where you book your slot
+ *   rise    → we leave the nebula and look back at the whole galaxy
+ *   mahadeva→ the stars ignite from a single point and arrange themselves into Mahadeva, seated on the galaxy
  *
  * Along the way: shooting stars, far comets that cross the sky on their own, scroll-choreographed
- * comet flybys, a tumbling asteroid belt and supernova pulses. Shiva sits at the galaxy's heart in the hero.
+ * comet flybys, a tumbling asteroid belt and supernova pulses. Mahadeva is not an overlay: he is a
+ * constellation of the same particles as everything else, and he only appears at the very end.
  *
  * The galaxy only ever spins; the camera does all the travelling, so scrolling reads as a true zoom.
  */
@@ -43,7 +46,7 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
   const pathname = usePathname();
   const path = useRef(pathname);
   path.current = pathname;
-  const s = useRef({ u: -1, px: 0, py: 0, tx: 0, ty: 0, fov: 46, shift: 0, t0: -1, view: "" });
+  const s = useRef({ u: -1, px: 0, py: 0, tx: 0, ty: 0, fov: 46, shift: 0, t0: -1, view: "", end: 0 });
   const f = useMemo(() => sample(0), []);
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
@@ -62,7 +65,8 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
     const st = s.current;
     const dt = Math.min(rawDt, 0.05);
     const m = motion.current ?? 1;
-    if (st.t0 < 0) st.t0 = clock.elapsedTime;
+    // the cinematic arrival starts the moment the loading veil lifts, never behind it
+    if (st.t0 < 0 && boot.isReady()) st.t0 = clock.elapsedTime;
 
     const target = targetProgress(path.current);
     if (st.u < 0) st.u = target;
@@ -78,15 +82,22 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
     sample(st.u, f);
 
     // intro: the galaxy rises into frame from far away
-    const e = 1 - Math.pow(1 - clamp((clock.elapsedTime - st.t0) / 3.6, 0, 1), 3);
+    const e = st.t0 < 0 ? 0 : 1 - Math.pow(1 - clamp((clock.elapsedTime - st.t0) / 4.4, 0, 1), 3);
+    // at the finale the camera never rests: it drifts slowly across the sky for as long as you stay
+    st.end = THREE.MathUtils.damp(st.end, smoothstep(st.u, U(7.2), U(8)), 1.5, dt);
+    const drift = st.end * m;
     const dist = f.pos.distanceTo(f.look);
-    const insideMix = smoothstep(st.u, 0.3, 0.55);
+    const insideMix = smoothstep(st.u, U6(0.3), U6(0.55));
     const par = (1 - insideMix * 0.55) * m;
 
     camera.position.copy(f.pos).addScaledVector(f.fwd, -(1 - e) * 46);
     camera.position.addScaledVector(f.right, st.px * 0.012 * dist * par + Math.sin(clock.elapsedTime * 0.17) * 0.004 * dist * m);
     camera.position.addScaledVector(f.up, st.py * 0.008 * dist * par + Math.cos(clock.elapsedTime * 0.13) * 0.003 * dist * m);
+    camera.position.addScaledVector(f.right, Math.sin(clock.elapsedTime * 0.09) * 5.5 * drift);
+    camera.position.addScaledVector(f.up, Math.sin(clock.elapsedTime * 0.07 + 1) * 1.6 * drift);
+    camera.position.addScaledVector(f.fwd, Math.sin(clock.elapsedTime * 0.05) * 4 * drift);
     tmp.copy(f.look).addScaledVector(f.right, -st.px * 0.006 * dist * par);
+    tmp.addScaledVector(f.right, -Math.sin(clock.elapsedTime * 0.09) * 1.2 * drift);
     camera.up.set(0, 1, 0);
     camera.lookAt(tmp);
     camera.rotateZ(f.roll * m - st.px * 0.012 * par);
@@ -124,7 +135,7 @@ function Spinner({ motion, children }: { motion: MotionRef; children: ReactNode 
   const angle = useRef(0.6);
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
-    const k = 1 - 0.9 * smoothstep(journey.u, U(1.4), U(3));
+    const k = 1 - 0.9 * smoothstep(journey.u, U(1.4), U(3)) + 0.9 * smoothstep(journey.u, U(6.2), U(7.4));
     angle.current += dt * 0.05 * (motion.current ?? 1) * k;
     if (g.current) g.current.rotation.y = angle.current;
   });
@@ -137,7 +148,8 @@ function CoreGlow() {
   const c = useRef<THREE.Sprite>(null);
   useFrame(() => {
     // soften the bloom as we get close so it never whites-out the nebula
-    const k = 1 - 0.92 * smoothstep(journey.u, 0.25, 0.6);
+    // …and swells again for the finale, when the galaxy is the seat Mahadeva sits on
+    const k = 1 - 0.92 * smoothstep(journey.u, U6(0.25), U6(0.6)) + 0.55 * smoothstep(journey.u, U(6.4), U(7.8));
     if (a.current) a.current.material.opacity = 0.24 * k;
     if (b.current) b.current.material.opacity = 0.26 * k;
     if (c.current) c.current.material.opacity = 0.34 * k;
@@ -155,7 +167,7 @@ function CoreGlow() {
 function GalaxyFade({ target }: { target: React.RefObject<THREE.Points | null> }) {
   useFrame(() => {
     const m = target.current?.material as THREE.ShaderMaterial | undefined;
-    if (m) m.uniforms.uFade.value = 1 - 0.62 * smoothstep(journey.u, 0.28, 0.62);
+    if (m) m.uniforms.uFade.value = 1 - 0.62 * smoothstep(journey.u, U6(0.28), U6(0.62)) + 0.6 * smoothstep(journey.u, U(6.3), U(7.6));
   });
   return null;
 }
@@ -186,7 +198,32 @@ function Governor({ onSlow }: { onSlow: (fps: number) => void }) {
   return null;
 }
 
-function Scene({ motion, q, onSlow, governed }: { motion: MotionRef; q: Quality; onSlow: (fps: number) => void; governed: boolean }) {
+/**
+ * Tells the page when the very first frames are on the GPU: the nebula is baked and every shader is compiled,
+ * so the loading veil can lift onto a scene that is already running smoothly.
+ */
+function ReadyGate({ onReady }: { onReady: () => void }) {
+  const n = useRef(0);
+  useFrame(() => {
+    n.current++;
+    if (n.current === 18) onReady();
+  });
+  return null;
+}
+
+function Scene({
+  motion,
+  q,
+  onSlow,
+  governed,
+  onReady,
+}: {
+  motion: MotionRef;
+  q: Quality;
+  onSlow: (fps: number) => void;
+  governed: boolean;
+  onReady: () => void;
+}) {
   const armPuffs = useArmPuffs(q.armPuffs);
   const galaxy = useRef<THREE.Points>(null);
 
@@ -196,12 +233,13 @@ function Scene({ motion, q, onSlow, governed }: { motion: MotionRef; q: Quality;
       <ambientLight intensity={0.45} />
       <Rig motion={motion} parallax={q.parallax} />
       {governed && <Governor onSlow={onSlow} />}
+      <ReadyGate onReady={onReady} />
       <NebulaSky res={q.skyRes} octaves={q.skyOctaves} motion={motion} />
       <Backdrop count={q.backdrop} motion={motion} />
       <Spinner motion={motion}>
         <Galaxy ref={galaxy} count={q.galaxy} size={q.name === "low" ? 3.5 : q.name === "medium" ? 2.9 : 2.4} />
         <DiscHaze opacity={0.5} />
-        {q.armPuffs > 0 && <PuffCloud puffs={armPuffs} motion={motion} fadeOut={[0.26, 0.48]} />}
+        {q.armPuffs > 0 && <PuffCloud puffs={armPuffs} motion={motion} fadeOut={[U6(0.26), U6(0.48)]} />}
         <CoreGlow />
       </Spinner>
       <GalaxyFade target={galaxy} />
@@ -215,7 +253,7 @@ function Scene({ motion, q, onSlow, governed }: { motion: MotionRef; q: Quality;
       {/* and the flight is eventful: comets, an asteroid belt, and Mahadev */}
       <Comets motion={motion} count={q.comets} />
       <Asteroids motion={motion} count={q.asteroids} />
-      {q.shiva && <Shiva motion={motion} tier={q.name} />}
+      {q.mahadeva > 0 && <Mahadeva motion={motion} dust={q.mahadeva} />}
     </>
   );
 }
@@ -277,10 +315,9 @@ export default function GalaxyCanvas({
             e.preventDefault();
             setLost(true);
           });
-          requestAnimationFrame(() => requestAnimationFrame(onReady));
         }}
       >
-        <Scene motion={motion} q={q} governed={!forced} onSlow={() => onTier(stepDown(tier))} />
+        <Scene motion={motion} q={q} governed={!forced} onSlow={() => onTier(stepDown(tier))} onReady={onReady} />
       </Canvas>
     </Boundary>
   );

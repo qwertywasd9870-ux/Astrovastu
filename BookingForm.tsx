@@ -1,10 +1,9 @@
-"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { SERVICES, SITE, formatINR, whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "./WhatsAppFloat";
 
-type Result = { id: number; amount: number; service: string };
+type Result = { id: string; amount: number; service: string };
 
 const SLOTS = ["Morning · 10 AM – 1 PM", "Evening · 4 PM – 7 PM"];
 
@@ -17,12 +16,11 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState(SLOTS[0]);
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {
-    const s = new URLSearchParams(window.location.search).get("service");
+    const s = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("service");
     if (s && SERVICES.some((x) => x.slug === s)) setService(s);
   }, []);
 
@@ -35,32 +33,21 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
   const selected = SERVICES.find((s) => s.slug === service)!;
   const isSunday = date ? new Date(`${date}T12:00:00`).getDay() === 0 : false;
 
-  async function submit(e: React.FormEvent) {
+  /** The site is fully static: a booking is a ready-to-send WhatsApp request with a reference number. */
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     const digits = phone.replace(/\D/g, "");
     if (name.trim().length < 2) return setError("Please enter your name.");
     if (digits.length < 10 || digits.length > 13) return setError("Please enter a valid phone number.");
     if (email && !/^\S+@\S+\.\S+$/.test(email)) return setError("Please enter a valid email address.");
-    setLoading(true);
-    try {
-      const res = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, email, service, mode, preferredDate: date, preferredSlot: slot, message }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong.");
-      setResult({ id: data.id, amount: data.amount, service: data.service });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
+    if (isSunday && mode === "offline")
+      return setError("Sundays are for online consultations only. Please pick another day or go online.");
+    setResult({ id: `SAV-${Date.now().toString(36).toUpperCase().slice(-6)}`, amount: selected.price, service: selected.name });
   }
 
   if (result) {
-    const msg = `Namaste Priti ji, I am ${name}. I have requested a booking (Ref #SAV-${result.id}) for ${result.service} (${formatINR(
+    const msg = `Namaste Priti ji, I am ${name}. I have requested a booking (Ref #${result.id}) for ${result.service} (${formatINR(
       result.amount,
     )}), ${mode === "online" ? "online" : "in person at Alkapuri"}${date ? `, on ${date}` : ""}, ${slot}. Please confirm availability.`;
     return (
@@ -68,9 +55,9 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-cyan to-violet text-2xl text-[#05031a]">
           ✓
         </div>
-        <h3 className="mt-5 font-display text-3xl text-white">Request received, {name.split(" ")[0]}</h3>
+        <h3 className="mt-5 font-display text-3xl text-white">Almost there, {name.split(" ")[0]}</h3>
         <p className="mt-2 text-sm text-mist/88">
-          Booking reference <span className="font-semibold text-cyan">#SAV-{result.id}</span> · {result.service} ·{" "}
+          Booking reference <span className="font-semibold text-cyan">#{result.id}</span> · {result.service} ·{" "}
           {formatINR(result.amount)}
         </p>
         <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-mist/88">
@@ -202,8 +189,8 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
       )}
 
       <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" disabled={loading} className="btn btn-primary disabled:opacity-60">
-          {loading ? "Sending…" : "Request booking"}
+        <button type="submit" className="btn btn-primary">
+          Request booking
         </button>
         <a
           href={whatsappLink(`Namaste Priti ji, I'd like to book ${selected.name} (${formatINR(selected.price)}).`)}

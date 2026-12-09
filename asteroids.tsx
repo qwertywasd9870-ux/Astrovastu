@@ -1,9 +1,9 @@
-"use client";
 
 import * as THREE from "three";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { sample, U } from "./path";
+import { journey } from "@/lib/journey";
 
 type MotionRef = React.RefObject<number>;
 
@@ -112,7 +112,7 @@ function buildRocks(n: number): Rock[] {
   const rocks: Rock[] = [];
   for (let i = 0; i < n; i++) {
     // more than half crowd into one dense belt as we dive; the rest straggle along the rest of the flight
-    const u = Math.random() < 0.55 ? rnd(U(2.4), U(3.7)) : rnd(U(0.9), 1);
+    const u = Math.random() < 0.55 ? rnd(U(2.4), U(3.7)) : rnd(U(0.9), U(5.4));
     sample(u, f);
     const side = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.pow(Math.random(), 1.4) * 24);
     const up = rnd(-7, 7);
@@ -160,6 +160,9 @@ export function Asteroids({ count, motion }: { count: number; motion: MotionRef 
   useFrame((_, rawDt) => {
     const m = mesh.current;
     if (!m) return;
+    // the belt is behind us by the finale: keep the foreground clear for the constellation
+    m.visible = journey.u < U(6.5);
+    if (!m.visible) return;
     clock.current += Math.min(rawDt, 0.05) * (motion.current ?? 1);
     const t = clock.current;
     for (let i = 0; i < rocks.length; i++) {

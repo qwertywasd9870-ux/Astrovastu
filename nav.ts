@@ -1,7 +1,6 @@
-"use client";
-import { usePathname as useNextPathname } from "next/navigation";
+import { useLocation } from "react-router-dom";
 
 /** Current route path. */
 export function usePathname() {
-  return useNextPathname() ?? "/";
+  return useLocation().pathname || "/";
 }

@@ -50,3 +50,10 @@ export function anchor(u: number, fwd: number, side: number, up: number): THREE.
 }
 
 export { LAST, U };
+
+/** the first `count` entries, but the last entry (the finale's) is always kept */
+export function pick<T>(list: T[], count: number): T[] {
+  if (count >= list.length) return list;
+  if (count <= 0) return [];
+  return [...list.slice(0, count - 1), list[list.length - 1]];
+}

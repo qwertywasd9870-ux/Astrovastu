@@ -1,9 +1,8 @@
-"use client";
 
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { sample, U } from "./path";
+import { pick, sample, U } from "./path";
 
 type MotionRef = React.RefObject<number>;
 
@@ -60,30 +59,33 @@ const STARS: { u: number; at: [number, number, number]; size: number; color: str
   { u: U(5.1), at: [30, -5, -14], size: 7, color: "#a9b8ff" },
   { u: U(5.5), at: [34, 8, 6], size: 8, color: "#7ff0ff" },
   { u: U(5.9), at: [26, -3, -10], size: 6.5, color: "#c9a4ff" },
+  { u: U(7.1), at: [36, 12, -18], size: 8, color: "#7ff0ff" },
+  { u: U(7.7), at: [70, 16, 30], size: 9, color: "#d6c4ff" },
 ];
 
 export function BrightStars({ motion, count }: { motion: MotionRef; count: number }) {
   const tex = useSpikeTexture();
   const refs = useRef<(THREE.Sprite | null)[]>([]);
+  const list = useMemo(() => pick(STARS, count), [count]);
   const pts = useMemo(
     () =>
-      STARS.slice(0, count).map((s) => {
+      list.map((s) => {
         const f = sample(s.u);
         return f.pos.clone().addScaledVector(f.fwd, s.at[0]).addScaledVector(f.right, s.at[2]).addScaledVector(f.up, s.at[1]);
       }),
-    [count],
+    [list],
   );
   useFrame((st) => {
     const t = st.clock.elapsedTime * (motion.current ?? 1);
     refs.current.forEach((sp, i) => {
       if (!sp) return;
       const k = 1 + Math.sin(t * (0.8 + i * 0.13) + i * 2) * 0.1;
-      sp.scale.setScalar(STARS[i].size * k);
+      sp.scale.setScalar(list[i].size * k);
     });
   });
   return (
     <>
-      {STARS.slice(0, count).map((s, i) => (
+      {list.map((s, i) => (
         <sprite
           key={i}
           ref={(el) => {

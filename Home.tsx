@@ -1,4 +1,3 @@
-"use client";
 
 import Link from "@/components/Link";
 import Reveal from "@/components/Reveal";
@@ -7,6 +6,7 @@ import BookingForm from "@/components/BookingForm";
 import PaymentInfo from "@/components/PaymentInfo";
 import VastuCompass from "@/components/VastuCompass";
 import { Captions, ChapterLabel, Pinned, Telemetry } from "@/components/story";
+import { scrollToTop } from "@/lib/scroll";
 import { SectionHead, ServiceCard, TestimonialCard } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/WhatsAppFloat";
 import { BENEFITS, DIRECTIONS, PROCESS, SERVICES, SITE, TESTIMONIALS, formatINR, whatsappLink } from "@/lib/site";
@@ -359,13 +359,13 @@ export default function HomePage() {
         </Reveal>
       </Chapter>
 
-      {/* ═════════ 08 · Arrival: Mahadev waits at the end of the nebula ═════════ */}
+      {/* ═════════ 08 · Arrival: the heart of the nebula ═════════ */}
       <Chapter from={5.7} to={6}>
         <Pinned height={170} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
           <div className="scrim relative w-full max-w-2xl">
             <ChapterLabel n="04">Begin</ChapterLabel>
             <h2 className={`${big} mt-7`}>
-              Let&rsquo;s design <span className="text-gradient italic">your destiny.</span>
+              Bring the question. <span className="text-gradient italic">We&rsquo;ll read the sky.</span>
             </h2>
             <p className="lead mt-6 max-w-lg text-lg md:text-xl">
               Nine grahas, one chart, and Priti Vyas to read it with you. Choose a time and we will meet you there, in Alkapuri or online.
@@ -423,6 +423,100 @@ export default function HomePage() {
           <Reveal className="lg:col-span-7" delay={120}>
             <BookingForm id="book-form" />
           </Reveal>
+        </div>
+      </Chapter>
+
+      {/* ═════════ 10 · Epilogue: we leave the nebula and look back; the stars ignite into Mahadeva ═════════ */}
+      <Chapter from={6} to={8}>
+        <Pinned height={380} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
+          <div className="scrim relative w-full">
+            <ChapterLabel n="05">The return</ChapterLabel>
+            <Captions
+              className="mt-6 h-[17rem] max-w-3xl sm:mt-7 sm:h-[15rem] md:h-[17rem]"
+              lines={[
+                {
+                  from: 5.9,
+                  to: 6.85,
+                  node: (
+                    <>
+                      <h2 className={big}>
+                        Every journey <span className="text-gradient italic">leaves the nebula.</span>
+                      </h2>
+                      <p className={sub}>
+                        You arrive with a question. You leave with a chart, a plan and a calmer mind, and the whole sky a little clearer.
+                      </p>
+                    </>
+                  ),
+                },
+                {
+                  from: 6.85,
+                  to: 7.78,
+                  node: (
+                    <>
+                      <h2 className={big}>
+                        The sky keeps a place <span className="text-gradient italic">for stillness.</span>
+                      </h2>
+                      <p className={sub}>
+                        Beyond the planets and the noise, the old sky holds one figure unmoving: Mahadeva, the great yogi, seated at the
+                        centre of all motion.
+                      </p>
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <div className="mt-6">
+              <Telemetry
+                items={[
+                  ["Constellation", "Mahadeva · the still point"],
+                  ["Wheel", "Twelve rashis"],
+                ]}
+              />
+            </div>
+          </div>
+        </Pinned>
+      </Chapter>
+
+      {/* ═════════ 11 · Finale: the whole sky, held still ═════════ */}
+      <Chapter from={8} to={8} className="relative flex min-h-[110svh] items-end">
+        <div className="mx-auto w-full max-w-7xl px-5 pb-16 pt-[52svh] sm:px-6 md:pb-24">
+          <div className="scrim relative max-w-2xl">
+            <Reveal>
+              <p className="eyebrow">Shree AstroVastu · Alkapuri, Vadodara</p>
+            </Reveal>
+            <Reveal delay={100}>
+              <h2 className="mt-6 font-display text-[clamp(2.8rem,8vw,6.6rem)] font-semibold leading-[0.95] tracking-tight text-white">
+                Design Your <span className="text-gradient italic">Destiny.</span>
+              </h2>
+            </Reveal>
+            <Reveal delay={200}>
+              <p className="lead mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
+                The planets have already spoken. All that is left is to sit down and listen, together. Priti Vyas is here whenever you
+                are ready, in person or online.
+              </p>
+            </Reveal>
+            <Reveal delay={300}>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Link href="/contact#book" className="btn btn-primary">
+                  Book Consultation <span aria-hidden>→</span>
+                </Link>
+                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <WhatsAppIcon className="h-5 w-5 text-[#25d366]" />
+                  WhatsApp {SITE.phoneDisplay}
+                </a>
+              </div>
+            </Reveal>
+            <Reveal delay={400}>
+              <button
+                type="button"
+                onClick={() => scrollToTop(false)}
+                className="mt-10 inline-flex items-center gap-3 font-mono text-[0.7rem] font-medium uppercase tracking-[0.3em] text-mist/75 transition-colors hover:text-cyan"
+              >
+                <span aria-hidden className="text-base">↑</span>
+                Begin the journey again
+              </button>
+            </Reveal>
+          </div>
         </div>
       </Chapter>
     </>

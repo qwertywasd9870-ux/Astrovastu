@@ -1,10 +1,9 @@
-"use client";
 
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Glow } from "./particles";
-import { sample, U } from "./path";
+import { pick, sample, U } from "./path";
 import { journey } from "@/lib/journey";
 
 type MotionRef = React.RefObject<number>;
@@ -155,6 +154,8 @@ const SPECS: CometSpec[] = [
   // the approach to Mahadev
   { u: U(5.8), at: [18, 1.5, 6], dir: [1, 0.25, 0], travel: 38, len: 17, wid: 0.6, window: 0.09, color: "#c9a4ff", tint: "#6d8bff" },
   { u: U(5.95), at: [26, 5, -3], dir: [-1, -0.4, 0], travel: 50, len: 28, wid: 0.9, window: 0.1, color: "#7ff0ff", tint: "#9d6bff" },
+  // the finale: one last long comet crosses the sky as the stars begin to align
+  { u: U(7.3), at: [46, 16, 6], dir: [-1, -0.28, 0], travel: 110, len: 44, wid: 1.4, window: 0.1, color: "#ffffff", tint: "#7f5cff" },
 ];
 
 function Comet({ spec, motion, index }: { spec: CometSpec; motion: MotionRef; index: number }) {
@@ -231,7 +232,7 @@ function Comet({ spec, motion, index }: { spec: CometSpec; motion: MotionRef; in
 export function Comets({ motion, count }: { motion: MotionRef; count: number }) {
   return (
     <>
-      {SPECS.slice(0, count).map((s, i) => (
+      {pick(SPECS, count).map((s, i) => (
         <Comet key={i} spec={s} motion={motion} index={i} />
       ))}
     </>

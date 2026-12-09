@@ -1,9 +1,7 @@
-"use client";
-
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { usePathname } from "next/navigation";
 import { scroller, scrollToTop } from "@/lib/scroll";
+import { usePathname } from "@/lib/nav";
 
 /** Inertial smooth scrolling + scroll reset on route change. */
 export default function SmoothScroll() {

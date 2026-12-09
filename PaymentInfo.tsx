@@ -1,4 +1,3 @@
-"use client";
 
 import { SITE, whatsappLink } from "@/lib/site";
 

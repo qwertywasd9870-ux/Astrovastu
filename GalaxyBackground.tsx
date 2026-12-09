@@ -1,51 +1,46 @@
-"use client";
 
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { journey } from "@/lib/journey";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { U, journey } from "@/lib/journey";
 import { usePathname } from "@/lib/nav";
 import { targetProgress } from "@/lib/progress";
+import { boot } from "@/lib/boot";
 import { detectTier, type TierName } from "@/lib/quality";
 import NebulaFallback from "./NebulaFallback";
-
-const GalaxyCanvas = lazy(() => import("./three/GalaxyCanvas"));
+import GalaxyCanvas from "./three/GalaxyCanvas";
 
 /**
  * Fixed, full-viewport cosmic backdrop. Every page scrolls over it.
  *
  * - Picks a render tier from the device (see lib/quality) and can step it down at runtime.
- * - A CSS/2D-canvas nebula paints instantly and stays on devices that can't run WebGL.
- * - A soft veil deepens as we dive in so copy always stays crisp.
+ * - The 3D scene is mounted from the very first frame, under the loading veil (see Preloader), and the veil only
+ *   lifts once it is running. There is deliberately NO placeholder image that later swaps to 3D.
+ * - The painted CSS/2D nebula is used only on devices that genuinely cannot run WebGL.
+ * - A soft veil deepens as we dive in so copy always stays crisp, then clears for the finale.
  */
 export default function GalaxyBackground() {
   const veil = useRef<HTMLDivElement>(null);
   const warp = useRef<HTMLDivElement>(null);
   const [det] = useState(detectTier);
   const [tier, setTier] = useState<TierName>(det.tier);
-  const [ready, setReady] = useState(false);
-  const [dropFallback, setDropFallback] = useState(false);
   const pathname = usePathname();
   const path = useRef(pathname);
   path.current = pathname;
 
-  const onReady = useCallback(() => setReady(true), []);
+  const onReady = useCallback(() => boot.sceneReady(), []);
   const onTier = useCallback((t: TierName) => {
     setTier(t);
-    if (t === "static") setReady(false);
+    // a device that cannot hold the 3D scene falls back to the painted sky: that is a scene change, not a flash
+    if (t === "static") boot.sceneReady();
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.tier = tier;
   }, [tier]);
 
-  // once the 3D scene is visible, free the fallback layer
+  // no WebGL at all: nothing to wait for
   useEffect(() => {
-    if (!ready) return;
-    const id = window.setTimeout(() => setDropFallback(true), 1000);
-    return () => window.clearTimeout(id);
-  }, [ready]);
-  useEffect(() => {
-    if (tier === "static") setDropFallback(false);
-  }, [tier]);
+    if (det.tier === "static") boot.sceneReady();
+  }, [det.tier]);
 
   // static tier has no camera rig: drive the journey (captions, HUD, veil) from scroll instead
   useEffect(() => {
@@ -69,7 +64,10 @@ export default function GalaxyBackground() {
     let raf = 0;
     const tick = () => {
       const u = journey.u;
-      if (veil.current) veil.current.style.opacity = String(0.5 + Math.min(0.5, u * 0.9));
+      // deepest while we are inside the nebula reading, lifting for the finale so the stars can shine
+      const inside = Math.min(1, u / U(5));
+      const finale = Math.min(1, Math.max(0, (u - U(6.2)) / (U(7.6) - U(6.2))));
+      if (veil.current) veil.current.style.opacity = String((0.5 + 0.5 * inside) * (1 - 0.7 * finale));
       if (warp.current) warp.current.style.opacity = String(Math.min(0.55, Math.abs(journey.vel) * 2.4));
       raf = requestAnimationFrame(tick);
     };
@@ -81,12 +79,11 @@ export default function GalaxyBackground() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 bg-[#03020c]">
-      {!dropFallback && <NebulaFallback animate={!reduced} />}
-      {tier !== "static" && (
-        <div className="absolute inset-0 transition-opacity duration-[1200ms]" style={{ opacity: ready ? 1 : 0 }}>
-          <Suspense fallback={null}>
-            <GalaxyCanvas tier={tier} forced={det.forced} onTier={onTier} onReady={onReady} />
-          </Suspense>
+      {tier === "static" ? (
+        <NebulaFallback animate={!reduced} />
+      ) : (
+        <div className="absolute inset-0">
+          <GalaxyCanvas tier={tier} forced={det.forced} onTier={onTier} onReady={onReady} />
         </div>
       )}
       {/* colour grade + vignette */}

@@ -1,10 +1,9 @@
-"use client";
 
 import { useEffect, useMemo, useRef } from "react";
 
 /**
- * A hand-painted neon-galaxy backdrop with zero WebGL: used on devices that can't
- * (or shouldn't) run the 3D scene, and as the first paint while the 3D scene boots.
+ * A hand-painted neon-galaxy backdrop with zero WebGL: used ONLY on devices that can't
+ * run the 3D scene at all (it is never shown while the 3D scene boots).
  * One 2D-canvas galaxy (drawn once), three drifting gas blooms, a twinkling star field.
  */
 

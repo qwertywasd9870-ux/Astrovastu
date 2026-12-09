@@ -10,6 +10,7 @@
  * the copy on screen expects it to be, whatever the viewport height.
  *
  * World: the galaxy disc lies in the XZ plane, centre at the origin, radius 34.
+ * The finale constellation (Mahadeva) stands on that disc, in the XY plane, facing +Z.
  */
 export const journey = { u: 0, vel: 0 };
 
@@ -35,11 +36,18 @@ export const POSES: Pose[] = [
   { id: "nebula", zone: "Consultations", pos: [24, 3, 24], look: [12, 0.5, 8], fov: 58, roll: 0.04, shift: 0 },
   { id: "deep", zone: "Vastu Shastra", pos: [18, 1.4, 12], look: [7, 0.3, 2], fov: 60, roll: -0.04, shift: 0 },
   { id: "home", zone: "Book your slot", pos: [11.5, 1.1, -2.5], look: [1, 0, -2], fov: 58, roll: -0.02, shift: 0 },
+  // the ending: we leave the nebula, look back at the whole galaxy…
+  { id: "rise", zone: "Leaving the nebula", pos: [30, 15, 38], look: [0, 7, 0], fov: 54, roll: 0.03, shift: 0.14 },
+  // …and the stars arrange themselves into Mahadeva, seated on the galactic disc
+  { id: "mahadeva", zone: "Design your destiny", pos: [0, 8, 94], look: [0, 22, 0], fov: 54, roll: 0, shift: 0.1 },
 ];
 
 export const LAST = POSES.length - 1;
 /** waypoint index (can be fractional) → journey progress 0..1 */
 export const U = (i: number) => i / LAST;
+
+/** the first seven waypoints were authored before the finale was added; this maps their old 0..1 values onto the new scale */
+export const U6 = (old: number) => (old * 6) / LAST;
 
 export function zoneFor(u: number) {
   return POSES[Math.max(0, Math.min(LAST, Math.round(u * LAST)))];

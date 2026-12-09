@@ -30,8 +30,8 @@ export type Quality = {
   dprMax: number;
   /** diffraction-spike stars */
   spikes: number;
-  /** Mahadev: the meditating Shiva silhouette (hero + finale) */
-  shiva: boolean;
+  /** Mahadeva constellation (finale): dust particles that fill the figure */
+  mahadeva: number;
   /** shooting-star pool size */
   meteors: number;
   /** scroll-choreographed comet flybys */
@@ -57,10 +57,10 @@ export const TIERS: Record<TierName, Quality> = {
     skyRes: 3072,
     skyOctaves: 6,
     dprMax: 2,
-    spikes: 9,
-    shiva: true,
+    spikes: 11,
+    mahadeva: 15000,
     meteors: 8,
-    comets: 8,
+    comets: 9,
     ambientComets: 2,
     asteroids: 150,
     pulses: true,
@@ -76,10 +76,10 @@ export const TIERS: Record<TierName, Quality> = {
     skyRes: 2048,
     skyOctaves: 5,
     dprMax: 1.75,
-    spikes: 9,
-    shiva: true,
+    spikes: 11,
+    mahadeva: 11000,
     meteors: 7,
-    comets: 8,
+    comets: 9,
     ambientComets: 2,
     asteroids: 110,
     pulses: true,
@@ -95,8 +95,8 @@ export const TIERS: Record<TierName, Quality> = {
     skyRes: 1536,
     skyOctaves: 5,
     dprMax: 1.5,
-    spikes: 6,
-    shiva: true,
+    spikes: 8,
+    mahadeva: 7000,
     meteors: 5,
     comets: 6,
     ambientComets: 1,
@@ -115,7 +115,7 @@ export const TIERS: Record<TierName, Quality> = {
     skyOctaves: 4,
     dprMax: 1.15,
     spikes: 4,
-    shiva: true,
+    mahadeva: 4000,
     meteors: 3,
     comets: 3,
     ambientComets: 1,
@@ -135,7 +135,7 @@ export const TIERS: Record<TierName, Quality> = {
     skyOctaves: 0,
     dprMax: 1,
     spikes: 0,
-    shiva: false,
+    mahadeva: 0,
     meteors: 0,
     comets: 0,
     ambientComets: 0,

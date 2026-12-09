@@ -1,10 +1,9 @@
-"use client";
 
 import * as THREE from "three";
 import { forwardRef, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { sample } from "./path";
-import { U, journey } from "@/lib/journey";
+import { U, U6, journey } from "@/lib/journey";
 
 const smoothstep = THREE.MathUtils.smoothstep;
 
@@ -246,7 +245,10 @@ export function DiscHaze({ opacity = 0.5 }: { opacity?: number }) {
   const ys = [-0.25, 0, 0.25];
   useFrame(() => {
     // the haze is a far-view effect: dissolve it once we are inside the disc
-    const k = 1 - smoothstep(journey.u, 0.22, 0.42);
+    const away = smoothstep(journey.u, U6(0.22), U6(0.42));
+    // …and it returns as we leave the nebula, so the finale sees the whole galaxy again
+    const back = smoothstep(journey.u, U(6.3), U(7.6));
+    const k = 1 - away * (1 - 0.7 * back);
     mats.current.forEach((m, i) => {
       if (m) m.opacity = opacity * (i === 1 ? 1 : 0.55) * k;
     });

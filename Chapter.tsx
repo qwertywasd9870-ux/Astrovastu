@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { U, chapters } from "@/lib/journey";

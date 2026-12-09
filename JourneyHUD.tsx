@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useRef } from "react";
 import { POSES, journey, zoneFor } from "@/lib/journey";
@@ -52,7 +51,7 @@ export default function JourneyHUD() {
         <div>
           <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Step</p>
           <span ref={idx} className="text-sm tabular-nums text-white">
-            01 / 07
+            01 / 09
           </span>
         </div>
         <div>

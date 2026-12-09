@@ -141,7 +141,7 @@ dd {
 /* ================= type ================= */
 
 .text-gradient {
-  background: linear-gradient(100deg, #8ff6ff 0%, #5aa9ff 40%, #b08cff 75%, #f0b8ff 100%);
+  background: linear-gradient(100deg, #8ff6ff 0%, #5aa9ff 40%, #b08cff 70%, #e6dcff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -488,7 +488,7 @@ details.faq[open] {
   position: absolute;
   inset: -4rem -3rem;
   z-index: -1;
-  background: radial-gradient(75% 75% at 35% 50%, rgba(3, 2, 12, 0.7), rgba(3, 2, 12, 0.32) 55%, transparent 80%);
+  background: radial-gradient(75% 75% at 35% 50%, rgba(3, 2, 12, 0.7), rgba(3, 2, 12, 0.3) 45%, transparent 68%);
   pointer-events: none;
 }
 

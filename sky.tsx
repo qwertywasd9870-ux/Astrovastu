@@ -1,9 +1,8 @@
-"use client";
 
 import * as THREE from "three";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { journey } from "@/lib/journey";
+import { U, U6, journey } from "@/lib/journey";
 import { sample } from "./path";
 
 type MotionRef = React.RefObject<number>;
@@ -196,9 +195,11 @@ export function NebulaSky({ res, octaves, motion }: { res: number; octaves: numb
     const u = journey.u;
     const m = motion.current ?? 1;
     // hero stays a deep black void with the galaxy; the gas blooms in as we descend into it
-    const bloom = smoothstep(u, 0.08, 0.5);
+    const bloom = smoothstep(u, U6(0.08), U6(0.5));
     const breath = 1 + 0.05 * Math.sin(s.clock.elapsedTime * 0.35) * m;
-    mat.current.uniforms.uIntensity.value = (0.1 + 1.55 * bloom) * breath;
+    // at the finale the gas settles back a little so the constellation reads clearly against it
+    const settle = 1 - 0.28 * smoothstep(u, U(6.3), U(8));
+    mat.current.uniforms.uIntensity.value = (0.1 + 1.55 * bloom) * breath * settle;
     mat.current.uniforms.uTime.value = s.clock.elapsedTime * m;
     mat.current.uniforms.uScroll.value = u;
   });
@@ -299,7 +300,7 @@ export function NebulaDust({ count, motion }: { count: number; motion: MotionRef
     if (!mat.current) return;
     mat.current.uniforms.uPixel.value = dpr;
     mat.current.uniforms.uTime.value = s.clock.elapsedTime * (motion.current ?? 1);
-    mat.current.uniforms.uFade.value = smoothstep(journey.u, 0.2, 0.45);
+    mat.current.uniforms.uFade.value = smoothstep(journey.u, U6(0.2), U6(0.45));
   });
   return (
     <points frustumCulled={false} renderOrder={1}>

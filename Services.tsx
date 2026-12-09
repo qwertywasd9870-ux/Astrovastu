@@ -1,4 +1,3 @@
-"use client";
 
 import Reveal from "@/components/Reveal";
 import PaymentInfo from "@/components/PaymentInfo";
