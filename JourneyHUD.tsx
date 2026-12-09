@@ -2,16 +2,9 @@ import { useEffect, useRef } from "react";
 import { POSES, journey, zoneFor } from "@/lib/journey";
 import { usePathname } from "@/lib/nav";
 
-/** Distance to the home star, falling on a log scale as you dive in. */
-function lightYears(u: number) {
-  const from = 90000;
-  const to = 4;
-  return Math.round(from * Math.pow(to / from, Math.min(1, Math.max(0, u))));
-}
-
 /**
- * A slim sci-fi altimeter on the right edge: tells you where you are in the
- * galaxy as you scroll. Updates through refs, so scrolling never re-renders React.
+ * A slim progress rail on wide screens: tells you which part of the consultation
+ * journey you are reading. Updates through refs, so scrolling never re-renders React.
  */
 export default function JourneyHUD() {
   const fill = useRef<HTMLDivElement>(null);
@@ -39,7 +32,7 @@ export default function JourneyHUD() {
           if (t) t.dataset.on = i === n ? "1" : "0";
         });
       }
-      if (dist.current) dist.current.textContent = `${lightYears(u).toLocaleString("en-IN")} ly`;
+      if (dist.current) dist.current.textContent = `${Math.round(u * 100)}%`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -55,21 +48,21 @@ export default function JourneyHUD() {
     >
       <div className="hidden w-44 flex-col items-end justify-between py-1 text-right font-mono min-[1800px]:flex">
         <div>
-          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Waypoint</p>
+          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Step</p>
           <span ref={idx} className="text-sm tabular-nums text-white">
-            01 / 09
+            01 / 07
           </span>
         </div>
         <div>
-          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Region</p>
+          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Section</p>
           <span ref={zone} className="text-[0.78rem] leading-tight text-cyan">
-            Milky Way · Face-on
+            Your birth chart
           </span>
         </div>
         <div>
-          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Distance to home star</p>
+          <p className="text-[0.56rem] uppercase tracking-[0.28em] text-mist/60">Explored</p>
           <span ref={dist} className="text-sm tabular-nums text-white">
-            90,000 ly
+            0%
           </span>
         </div>
       </div>

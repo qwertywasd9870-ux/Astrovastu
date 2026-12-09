@@ -51,21 +51,21 @@ export default function Navbar() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled ? "py-2.5" : "py-4 md:py-5"
+          scrolled ? "py-2.5" : "py-3 md:py-5"
         }`}
       >
         <div
-          className={`mx-auto flex max-w-7xl items-center justify-between rounded-full px-4 py-2 transition-all duration-500 md:px-6 ${
+          className={`mx-auto flex max-w-7xl items-center justify-between rounded-full px-3 py-2 transition-all sm:px-4 duration-500 md:px-6 ${
             scrolled ? "glass glass-strong mx-3 md:mx-auto" : "mx-3 md:mx-auto"
           }`}
         >
-          <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)} aria-label="Shree AstroVastu home">
-            <LogoMark />
-            <span className="leading-none">
-              <span className="block font-display text-[1.3rem] font-bold tracking-tight text-white">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3" onClick={() => setOpen(false)} aria-label="Shree AstroVastu home">
+            <LogoMark size={34} />
+            <span className="min-w-0 whitespace-nowrap leading-none">
+              <span className="block font-display text-[1.12rem] font-bold sm:text-[1.3rem] tracking-tight text-white">
                 Shree <span className="text-gradient">AstroVastu</span>
               </span>
-              <span className="mt-1 block text-[0.58rem] uppercase tracking-[0.34em] text-cyan">
+              <span className="mt-1 block text-[0.5rem] uppercase tracking-[0.28em] sm:text-[0.58rem] sm:tracking-[0.34em] text-cyan">
                 {SITE.tagline}
               </span>
             </span>
@@ -88,16 +88,24 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Link href="/contact#book" className="btn btn-primary hidden !px-5 !py-2.5 !text-[0.8rem] sm:inline-flex">
-              Book Consultation
-            </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            {/* wrapper spans do the show/hide: .btn sets its own display and would beat a utility on the link */}
+            <span className="hidden sm:block">
+              <Link href="/contact#book" className="btn btn-primary !px-5 !py-2.5 !text-[0.8rem]">
+                Book Consultation
+              </Link>
+            </span>
+            <span className="sm:hidden">
+              <Link href="/contact#book" className="btn btn-primary !px-4 !py-2.5 !text-[0.78rem]">
+                Book
+              </Link>
+            </span>
             <button
               type="button"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               onClick={() => setOpen((o) => !o)}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 lg:hidden"
+              className="relative flex h-10 w-10 shrink-0 items-center sm:h-11 sm:w-11 justify-center rounded-full border border-white/15 bg-white/5 lg:hidden"
             >
               <span
                 className={`absolute h-px w-5 bg-white transition-transform duration-300 ${

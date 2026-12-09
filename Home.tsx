@@ -7,10 +7,11 @@ import VastuCompass from "@/components/VastuCompass";
 import { Captions, ChapterLabel, Pinned, Telemetry } from "@/components/story";
 import { SectionHead, ServiceCard, TestimonialCard } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/WhatsAppFloat";
-import { BENEFITS, DIRECTIONS, PROCESS, SERVICES, SITE, TESTIMONIALS, whatsappLink } from "@/lib/site";
+import { BENEFITS, DIRECTIONS, PROCESS, SERVICES, SITE, TESTIMONIALS, formatINR, whatsappLink } from "@/lib/site";
 import { useSeo } from "@/lib/seo";
 
-const big = "font-display font-semibold leading-[1.02] tracking-tight text-white text-[clamp(2.4rem,6.4vw,5.6rem)]";
+const big = "font-display font-semibold leading-[1.04] tracking-tight text-white text-[clamp(2.1rem,6.4vw,5.2rem)]";
+const sub = "lead mt-5 max-w-2xl text-base leading-relaxed sm:text-lg md:text-xl";
 
 export default function HomePage() {
   useSeo({
@@ -23,13 +24,13 @@ export default function HomePage() {
     <>
       {/* ═════════ 00 · HERO: the whole galaxy turns slowly beside the headline ═════════ */}
       <Chapter from={0} to={0.5} className="relative flex min-h-screen items-center">
-        <div className="mx-auto w-full max-w-7xl px-6 pb-28 pt-32">
+        <div className="mx-auto w-full max-w-7xl px-5 pb-28 pt-28 sm:px-6 sm:pt-32">
           <div className="scrim relative max-w-3xl">
             <Reveal>
               <p className="eyebrow">Astrologer &amp; Vastu Expert · Alkapuri, Vadodara</p>
             </Reveal>
             <Reveal delay={120}>
-              <h1 className="mt-8 font-display text-[clamp(3.6rem,10.5vw,9.5rem)] font-semibold leading-[0.9] tracking-tight text-white">
+              <h1 className="mt-7 font-display text-[clamp(3.3rem,10.5vw,9.5rem)] font-semibold leading-[0.9] tracking-tight text-white">
                 Design
                 <br />
                 Your <span className="text-gradient italic">Destiny</span>
@@ -79,9 +80,9 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-3">
+        <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-3 max-sm:hidden">
           <span className="font-mono text-[0.64rem] font-medium uppercase tracking-[0.38em] text-mist/85">
-            Scroll to enter the galaxy
+            Scroll to explore
           </span>
           <span className="relative h-12 w-px overflow-hidden bg-white/20">
             <span className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-cyan to-violet [animation:scroll-cue_2s_ease-in-out_infinite]" />
@@ -90,7 +91,7 @@ export default function HomePage() {
       </Chapter>
 
       {/* ═════════ 01 · The plane tilts toward a side view ═════════ */}
-      <Chapter from={0.5} to={1.9} className="mx-auto max-w-7xl px-6 py-24 md:py-40">
+      <Chapter from={0.5} to={1.6} className="mx-auto max-w-7xl px-5 py-20 sm:px-6 md:py-40">
         <div className="max-w-2xl">
           <Reveal>
             <ChapterLabel n="01">Why consult</ChapterLabel>
@@ -125,41 +126,48 @@ export default function HomePage() {
         </div>
       </Chapter>
 
-      {/* ═════════ 02 · Interlude: edge-on, then the dive begins ═════════ */}
-      <Chapter from={1.9} to={3.3}>
-        <Pinned height={190} className="mx-auto w-full max-w-7xl px-6">
-          <div className="w-full">
-            <ChapterLabel n="02">The approach</ChapterLabel>
+      {/* ═════════ 02 · Vedic astrology: your chart, read with care ═════════ */}
+      <Chapter from={1.6} to={2.6}>
+        <Pinned height={190} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
+          <div className="scrim relative w-full">
+            <ChapterLabel n="02">Vedic astrology</ChapterLabel>
             <Captions
-              className="mt-7 h-[14rem] max-w-4xl sm:h-[12rem] md:h-[15rem]"
+              className="mt-6 h-[15rem] max-w-4xl sm:mt-7 sm:h-[13rem] md:h-[16rem]"
               lines={[
                 {
-                  from: 1.7,
-                  to: 2.55,
+                  from: 1.45,
+                  to: 1.98,
                   node: (
-                    <h2 className={big}>
-                      Edge-on, the galaxy is a <span className="text-gradient italic">blade of light.</span>
-                    </h2>
+                    <>
+                      <h2 className={big}>
+                        Your birth chart, <span className="text-gradient italic">read with care.</span>
+                      </h2>
+                      <p className={sub}>Janam Kundli: planets, houses and dashas explained in plain, practical language.</p>
+                    </>
                   ),
                 },
                 {
-                  from: 2.55,
-                  to: 3.0,
+                  from: 1.98,
+                  to: 2.32,
                   node: (
-                    <h2 className={big}>
-                      Every spark is a sun.
-                      <br />
-                      <span className="text-gradient italic">Every sun, a story.</span>
-                    </h2>
+                    <>
+                      <h2 className={big}>
+                        Kundli matching, <span className="text-gradient italic">without the fear.</span>
+                      </h2>
+                      <p className={sub}>Guna Milan and Manglik review for families considering marriage, balanced and honest.</p>
+                    </>
                   ),
                 },
                 {
-                  from: 3.0,
-                  to: 3.6,
+                  from: 2.32,
+                  to: 2.85,
                   node: (
-                    <h2 className={big}>
-                      Now, let&rsquo;s go <span className="text-gradient italic">inside.</span>
-                    </h2>
+                    <>
+                      <h2 className={big}>
+                        Muhurat for every <span className="text-gradient italic">new beginning.</span>
+                      </h2>
+                      <p className={sub}>Griha pravesh, marriage, a business launch or a big purchase, timed from your own chart.</p>
+                    </>
                   ),
                 },
               ]}
@@ -167,9 +175,9 @@ export default function HomePage() {
             <div className="mt-6">
               <Telemetry
                 items={[
-                  ["Disc diameter", "≈ 100,000 ly"],
-                  ["Stars in view", "≈ 100 billion"],
-                  ["Your sky", "One of them"],
+                  ["Janam Kundli", formatINR(SERVICES[0].price)],
+                  ["Kundli Matching", formatINR(SERVICES[1].price)],
+                  ["Priti Vyas", "Astrologer & Vastu Expert"],
                 ]}
               />
             </div>
@@ -178,7 +186,7 @@ export default function HomePage() {
       </Chapter>
 
       {/* ═════════ 03 · Process: crossing the outer arm ═════════ */}
-      <Chapter from={3.3} to={4.5} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+      <Chapter from={2.6} to={3.4} className="mx-auto max-w-7xl px-5 py-20 sm:px-6 md:py-36">
         <div className="scrim relative">
           <SectionHead eyebrow="How it works" title="Three steps from" accent="question to clarity" />
         </div>
@@ -199,7 +207,7 @@ export default function HomePage() {
       </Chapter>
 
       {/* ═════════ 04 · Services: inside the Nakshatra Nebula ═════════ */}
-      <Chapter from={4.5} to={5.5} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+      <Chapter from={3.4} to={4.2} className="mx-auto max-w-7xl px-5 py-20 sm:px-6 md:py-36">
         <div className="scrim relative">
           <SectionHead
             eyebrow="Consultation packages"
@@ -241,38 +249,39 @@ export default function HomePage() {
         </Reveal>
       </Chapter>
 
-      {/* ═════════ 05 · Interlude: the comet field ═════════ */}
-      <Chapter from={5.5} to={6.4}>
-        <Pinned height={200} className="mx-auto w-full max-w-7xl px-6">
-          <div className="w-full">
-            <ChapterLabel n="03">Comet field</ChapterLabel>
+      {/* ═════════ 05 · Online or in person ═════════ */}
+      <Chapter from={4.2} to={4.8}>
+        <Pinned height={200} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
+          <div className="scrim relative w-full">
+            <ChapterLabel n="03">Online or in person</ChapterLabel>
             <Captions
-              className="mt-7 h-[17rem] max-w-4xl sm:h-[13rem] md:h-[16rem]"
+              className="mt-6 h-[17rem] max-w-4xl sm:mt-7 sm:h-[14rem] md:h-[16rem]"
               lines={[
                 {
-                  from: 5.35,
-                  to: 5.95,
+                  from: 4.08,
+                  to: 4.5,
                   node: (
                     <>
                       <h2 className={big}>
-                        Comets cross the sky,
-                        <br />
-                        <span className="text-gradient italic">right on time.</span>
+                        Visit us in <span className="text-gradient italic">Alkapuri, Vadodara.</span>
                       </h2>
+                      <p className={sub}>
+                        {SITE.address.line1}, {SITE.address.area}. Monday to Saturday, 10 AM – 1 PM and 4 PM – 7 PM.
+                      </p>
                     </>
                   ),
                 },
                 {
-                  from: 5.95,
-                  to: 6.55,
+                  from: 4.5,
+                  to: 4.95,
                   node: (
                     <>
                       <h2 className={big}>
-                        In Sanskrit: <span className="text-gradient italic">dhūmaketu</span>
-                        <span className="block text-[0.42em] font-medium leading-snug text-mist/90">
-                          &ldquo;the one with a smoky banner.&rdquo; Timing was always the language of the sky.
-                        </span>
+                        Or join <span className="text-gradient italic">online, from anywhere.</span>
                       </h2>
+                      <p className={sub}>
+                        Video or phone consultations for families in India and abroad. Sundays are online only. Pay by UPI or Google Pay.
+                      </p>
                     </>
                   ),
                 },
@@ -281,9 +290,9 @@ export default function HomePage() {
             <div className="mt-6">
               <Telemetry
                 items={[
-                  ["Tail length", "≈ 10 million km"],
-                  ["Composition", "Ice · dust · light"],
-                  ["Reading", "Muhurat, by the stars"],
+                  ["Mon – Sat", "10–1 · 4–7"],
+                  ["Sunday", "Online only"],
+                  ["Call / WhatsApp", SITE.phoneDisplay],
                 ]}
               />
             </div>
@@ -292,7 +301,7 @@ export default function HomePage() {
       </Chapter>
 
       {/* ═════════ 06 · Vastu: the Ishanya pillars ═════════ */}
-      <Chapter from={6.4} to={7.0} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+      <Chapter from={4.8} to={5.3} className="mx-auto max-w-7xl px-5 py-20 sm:px-6 md:py-36">
         <div className="glass glass-strong rounded-[2rem] p-6 md:p-12">
           <div className="grid items-center gap-14 lg:grid-cols-2">
             <Reveal>
@@ -333,7 +342,7 @@ export default function HomePage() {
       </Chapter>
 
       {/* ═════════ 07 · Testimonials ═════════ */}
-      <Chapter from={7.0} to={7.5} className="mx-auto max-w-7xl px-6 py-24 md:py-36">
+      <Chapter from={5.3} to={5.7} className="mx-auto max-w-7xl px-5 py-20 sm:px-6 md:py-36">
         <div className="scrim relative">
           <SectionHead eyebrow="Trusted by families" title="Words from those" accent="we have guided" center />
         </div>
@@ -355,15 +364,15 @@ export default function HomePage() {
       </Chapter>
 
       {/* ═════════ 08 · Arrival: the Navagraha system ═════════ */}
-      <Chapter from={7.5} to={8}>
-        <Pinned height={170} className="mx-auto w-full max-w-7xl px-6">
+      <Chapter from={5.7} to={6}>
+        <Pinned height={170} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
           <div className="scrim relative w-full max-w-2xl">
-            <ChapterLabel n="04">Arrival</ChapterLabel>
+            <ChapterLabel n="04">Begin</ChapterLabel>
             <h2 className={`${big} mt-7`}>
-              Welcome to <span className="text-gradient italic">your sky.</span>
+              Let&rsquo;s design <span className="text-gradient italic">your destiny.</span>
             </h2>
             <p className="lead mt-6 max-w-lg text-lg md:text-xl">
-              Nine grahas, one chart, and a guide to read it with you. Choose a time and we will meet you there.
+              Nine grahas, one chart, and Priti Vyas to read it with you. Choose a time and we will meet you there, in Alkapuri or online.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link href="/contact#book" className="btn btn-primary">
@@ -379,7 +388,7 @@ export default function HomePage() {
       </Chapter>
 
       {/* ═════════ 09 · Booking ═════════ */}
-      <Chapter from={8} to={8} className="mx-auto max-w-7xl px-6 pb-20 pt-10">
+      <Chapter from={6} to={6} className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-6">
         <div id="book" className="grid scroll-mt-28 items-start gap-12 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <SectionHead

@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { ARMS, ARM_SPIN, GALAXY_RADIUS } from "./particles";
-import { anchor, U } from "./path";
 import { journey } from "@/lib/journey";
 
 type V3 = [number, number, number];
@@ -198,42 +197,6 @@ function gauss() {
 }
 const col = (c: string) => new THREE.Color(c);
 
-type CloudSpec = {
-  center: THREE.Vector3;
-  radius: number;
-  count: number;
-  palette: string[];
-  /** radii multiplier per axis (x, y, z) */
-  shape?: V3;
-  alpha?: [number, number];
-  size?: [number, number];
-};
-
-function cloud(spec: CloudSpec): Puff[] {
-  const { center, radius, count, palette, shape = [1, 1, 1], alpha = [0.05, 0.14], size = [0.45, 1] } = spec;
-  const cols = palette.map(col);
-  const out: Puff[] = [];
-  for (let i = 0; i < count; i++) {
-    const dir = new THREE.Vector3(gauss(), gauss(), gauss());
-    const p = center.clone().add(
-      new THREE.Vector3(dir.x * shape[0], dir.y * shape[1], dir.z * shape[2]).multiplyScalar(radius),
-    );
-    // colour drifts with position so clouds have large coherent colour regions
-    const k = (Math.sin(p.x * 0.31 + p.y * 0.17) + Math.cos(p.z * 0.27 + p.x * 0.1)) * 0.25 + 0.5;
-    const ci = Math.min(cols.length - 1, Math.floor(k * cols.length + Math.random() * 0.8));
-    const c = cols[ci].clone().lerp(cols[Math.floor(Math.random() * cols.length)], Math.random() * 0.4);
-    out.push({
-      p: [p.x, p.y, p.z],
-      size: radius * rand(size[0], size[1]) * 1.6,
-      rot: Math.random() * Math.PI * 2,
-      seed: Math.random(),
-      alpha: rand(alpha[0], alpha[1]),
-      color: c,
-    });
-  }
-  return out;
-}
-
 /** Misty spiral arms riding the disc: seen from afar, they make the galaxy glow. */
 export function buildArmPuffs(count: number): Puff[] {
   const out: Puff[] = [];
@@ -263,132 +226,6 @@ export function buildArmPuffs(count: number): Puff[] {
   return out;
 }
 
-/**
- * The named clouds along the flight path. Each is placed relative to the camera
- * path itself, so the fly-through always passes through (or right beside) them.
- */
-export function buildPathNebulae(density = 1): Puff[] {
-  const n = (v: number) => Math.round(v * density);
-  const all: Puff[] = [];
-
-  // outer-arm wisp, first thing we meet after the side view
-  all.push(
-    ...cloud({
-      center: anchor(U(3.7), 30, 9, -1),
-      radius: 9,
-      count: n(46),
-      palette: ["#6d5bff", "#3f6fff", "#a98bff"],
-      shape: [1.4, 0.45, 1],
-      alpha: [0.05, 0.12],
-    }),
-  );
-
-  // Nakshatra Nebula: cyan / blue / violet, we fly straight into it
-  all.push(
-    ...cloud({
-      center: anchor(U(5), 14, 1.5, 0.3),
-      radius: 9.5,
-      count: n(130),
-      palette: ["#2ee6ff", "#4f8bff", "#9d6bff", "#e6f3ff"],
-      shape: [1.1, 0.55, 1],
-      alpha: [0.05, 0.15],
-    }),
-  );
-  all.push(
-    ...cloud({
-      center: anchor(U(5.2), 26, -7, 1.5),
-      radius: 13,
-      count: n(70),
-      palette: ["#7c5cff", "#3f6fff", "#b08cff"],
-      shape: [1.2, 0.5, 1],
-      alpha: [0.04, 0.1],
-    }),
-  );
-
-  // comet field: wide faint veil so the comets sweep across glowing gas
-  all.push(
-    ...cloud({
-      center: anchor(U(6), 34, -10, 1),
-      radius: 15,
-      count: n(80),
-      palette: ["#3f6fff", "#9d6bff", "#2ee6ff"],
-      shape: [1.3, 0.45, 1],
-      alpha: [0.035, 0.09],
-    }),
-  );
-  all.push(
-    ...cloud({
-      center: anchor(U(6.1), 20, 12, -0.6),
-      radius: 8,
-      count: n(50),
-      palette: ["#c9a4ff", "#8f6bff", "#ffffff"],
-      shape: [1.2, 0.5, 1],
-      alpha: [0.04, 0.1],
-    }),
-  );
-
-  // Ishanya Pillars: three towers of gas with luminous tips
-  const pc = anchor(U(7), 16, 1, 0);
-  const pillars: [number, number, number, number][] = [
-    [-5.5, 0, 9, 2.2],
-    [0, 1, 12, 2.8],
-    [5.5, -1, 7, 2],
-  ];
-  for (const [dx, dz, h, w] of pillars) {
-    const c = pc.clone().add(new THREE.Vector3(dx, h * 0.5 - 3.2, dz));
-    all.push(
-      ...cloud({
-        center: c,
-        radius: 1,
-        count: n(42),
-        palette: ["#6a4bff", "#9d6bff", "#c9a4ff"],
-        shape: [w * 0.9, h * 0.5, w * 0.9],
-        alpha: [0.07, 0.17],
-        size: [2.2, 4.2],
-      }),
-    );
-    // bright cyan crown
-    all.push(
-      ...cloud({
-        center: c.clone().add(new THREE.Vector3(0, h * 0.46, 0)),
-        radius: 1,
-        count: n(14),
-        palette: ["#2ee6ff", "#e6fbff", "#7ff0ff"],
-        shape: [w * 0.8, 1.4, w * 0.8],
-        alpha: [0.08, 0.17],
-        size: [1.6, 3.2],
-      }),
-    );
-  }
-  all.push(
-    ...cloud({
-      center: anchor(U(7.1), 30, 0, 2),
-      radius: 17,
-      count: n(70),
-      palette: ["#4f8bff", "#8f6bff", "#2ee6ff"],
-      shape: [1.4, 0.55, 1],
-      alpha: [0.03, 0.08],
-    }),
-  );
-
-  // arrival: a halo of cyan-white light around the Navagraha system
-  all.push(
-    ...cloud({
-      center: anchor(U(8), 22, 1, 0),
-      radius: 12,
-      count: n(80),
-      palette: ["#2ee6ff", "#9d6bff", "#e6fbff"],
-      shape: [1.2, 0.6, 1],
-      alpha: [0.04, 0.11],
-    }),
-  );
-
-  return all;
-}
-
 export function useArmPuffs(count: number) {
   return useMemo(() => buildArmPuffs(count), [count]);
-}
-export function usePathNebulae(density: number) {
-  return useMemo(() => buildPathNebulae(density), [density]);
 }

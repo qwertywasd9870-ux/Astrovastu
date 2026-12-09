@@ -1,0 +1,196 @@
+/**
+ * Hardware-aware rendering quality.
+ *
+ * We pick a starting tier from what the device tells us (cores, memory, GPU
+ * string, pointer type, data-saver, reduced-motion...) and then a frame-time
+ * governor inside the canvas can step the tier down at runtime if the device
+ * still can't hold ~40fps. Append `?q=ultra|high|medium|low|static` to the URL
+ * to force a tier (handy for QA).
+ */
+
+export type TierName = "ultra" | "high" | "medium" | "low" | "static";
+
+export type Quality = {
+  name: TierName;
+  /** spiral-galaxy star particles */
+  galaxy: number;
+  /** distant background stars */
+  backdrop: number;
+  /** parallax dust around the flight path */
+  pathDust: number;
+  /** sparkling nebula dust clusters */
+  nebulaDust: number;
+  /** misty arm sprites on the galaxy disc */
+  armPuffs: number;
+  /** baked nebula texture width (height = width / 2) */
+  skyRes: number;
+  /** noise octaves used to bake the nebula */
+  skyOctaves: number;
+  /** device-pixel-ratio ceiling */
+  dprMax: number;
+  /** diffraction-spike stars */
+  spikes: number;
+  /** render the Navagraha orrery at the end of the flight */
+  orrery: boolean;
+  /** mouse / gyro-less pointer parallax */
+  parallax: boolean;
+};
+
+export const TIERS: Record<TierName, Quality> = {
+  ultra: {
+    name: "ultra",
+    galaxy: 90000,
+    backdrop: 9000,
+    pathDust: 3000,
+    nebulaDust: 6000,
+    armPuffs: 260,
+    skyRes: 3072,
+    skyOctaves: 6,
+    dprMax: 2,
+    spikes: 9,
+    orrery: true,
+    parallax: true,
+  },
+  high: {
+    name: "high",
+    galaxy: 70000,
+    backdrop: 7000,
+    pathDust: 2300,
+    nebulaDust: 4200,
+    armPuffs: 220,
+    skyRes: 2048,
+    skyOctaves: 5,
+    dprMax: 1.75,
+    spikes: 9,
+    orrery: true,
+    parallax: true,
+  },
+  medium: {
+    name: "medium",
+    galaxy: 38000,
+    backdrop: 3500,
+    pathDust: 1300,
+    nebulaDust: 2400,
+    armPuffs: 120,
+    skyRes: 1536,
+    skyOctaves: 5,
+    dprMax: 1.5,
+    spikes: 6,
+    orrery: true,
+    parallax: true,
+  },
+  low: {
+    name: "low",
+    galaxy: 17000,
+    backdrop: 1800,
+    pathDust: 600,
+    nebulaDust: 1000,
+    armPuffs: 50,
+    skyRes: 1024,
+    skyOctaves: 4,
+    dprMax: 1.15,
+    spikes: 4,
+    orrery: false,
+    parallax: false,
+  },
+  // no WebGL canvas at all: a hand-painted CSS nebula takes over
+  static: {
+    name: "static",
+    galaxy: 0,
+    backdrop: 0,
+    pathDust: 0,
+    nebulaDust: 0,
+    armPuffs: 0,
+    skyRes: 0,
+    skyOctaves: 0,
+    dprMax: 1,
+    spikes: 0,
+    orrery: false,
+    parallax: false,
+  },
+};
+
+export const ORDER: TierName[] = ["ultra", "high", "medium", "low", "static"];
+
+export type Detection = { tier: TierName; forced: boolean; reasons: string[] };
+
+function forcedTier(): TierName | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("q") ?? new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("q");
+    if (raw && (ORDER as string[]).includes(raw)) return raw as TierName;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function gpuString(): string {
+  try {
+    const c = document.createElement("canvas");
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return "none";
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const s = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "unknown";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return s.toLowerCase();
+  } catch {
+    return "none";
+  }
+}
+
+export function detectTier(): Detection {
+  const reasons: string[] = [];
+  const f = forcedTier();
+  if (f) return { tier: f, forced: true, reasons: ["forced via ?q="] };
+
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+  const cores = nav.hardwareConcurrency || 4;
+  const mem = nav.deviceMemory || (cores >= 8 ? 8 : 4);
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const small = Math.min(window.screen.width, window.screen.height) < 768 || window.innerWidth < 768;
+  const mobile = coarse || small;
+  const dpr = window.devicePixelRatio || 1;
+  const pixels = window.innerWidth * window.innerHeight * dpr * dpr;
+  const saveData = !!nav.connection?.saveData || /(^|-)2g$/.test(nav.connection?.effectiveType ?? "");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gpu = gpuString();
+
+  if (gpu === "none") return { tier: "static", forced: false, reasons: ["no WebGL"] };
+
+  // start optimistic, then subtract
+  let score = 3; // 3 ultra · 2 high · 1 medium · 0 low
+  if (mobile) {
+    score = 1;
+    reasons.push("mobile");
+    if (mem <= 3 || cores <= 4) {
+      score -= 1;
+      reasons.push("limited phone");
+    }
+    if (mem >= 6 && cores >= 8) score += 1; // flagship phone
+  } else {
+    if (cores <= 4) score -= 1;
+    if (cores <= 2 || mem <= 2) score -= 1;
+    if (cores < 8 || mem < 8) score = Math.min(score, 2);
+    if (pixels > 5_500_000) score -= 1; // huge hi-dpi canvases are fill-rate bound
+  }
+  if (/swiftshader|llvmpipe|software|basic render/.test(gpu)) {
+    score = 0;
+    reasons.push("software GPU");
+  } else if (!mobile && /intel/.test(gpu) && !/arc|iris xe/.test(gpu)) {
+    score = Math.min(score, 1);
+    reasons.push("integrated GPU");
+  }
+  if (saveData) {
+    score = Math.min(score, 0);
+    reasons.push("data saver");
+  }
+  if (reduced) score = Math.min(score, 1);
+
+  const tier = (["low", "medium", "high", "ultra"] as TierName[])[Math.max(0, Math.min(3, score))];
+  return { tier, forced: false, reasons };
+}
+
+export function stepDown(t: TierName): TierName {
+  const i = ORDER.indexOf(t);
+  return ORDER[Math.min(ORDER.length - 1, i + 1)];
+}

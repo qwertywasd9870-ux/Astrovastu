@@ -367,7 +367,7 @@ export function PathDust({ count, motion }: { count: number; motion: MotionRef }
     const p = new Float32Array(count * 3);
     const f = sample(0);
     for (let i = 0; i < count; i++) {
-      const u = U(2.6) + Math.random() * (1 - U(2.6));
+      const u = U(1.4) + Math.random() * (1 - U(1.4));
       sample(u, f);
       const r = 2 + Math.pow(Math.random(), 0.8) * 22;
       const th = Math.random() * Math.PI * 2;

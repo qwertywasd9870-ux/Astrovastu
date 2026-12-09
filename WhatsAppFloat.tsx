@@ -10,7 +10,7 @@ export function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) 
 
 export default function WhatsAppFloat() {
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 flex flex-col items-end gap-3 md:bottom-5 md:right-5">
       <a
         href={`tel:${SITE.phoneTel}`}
         aria-label={`Call ${SITE.phoneDisplay}`}
@@ -25,7 +25,7 @@ export default function WhatsAppFloat() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Shree AstroVastu on WhatsApp"
-        className="group relative flex h-14 items-center gap-2 rounded-full bg-gradient-to-br from-[#25d366] to-[#128c7e] pl-4 pr-4 text-white shadow-[0_10px_40px_-8px_rgba(37,211,102,0.65)] transition-transform hover:scale-105 md:pr-5"
+        className="group relative flex h-[3.4rem] items-center gap-2 rounded-full bg-gradient-to-br from-[#25d366] to-[#128c7e] pl-4 pr-4 text-white shadow-[0_10px_40px_-8px_rgba(37,211,102,0.65)] transition-transform hover:scale-105 md:pr-5"
       >
         <span className="absolute inset-0 -z-10 rounded-full bg-[#25d366]/50 [animation:pulse-ring_2.4s_ease-out_infinite]" />
         <WhatsAppIcon className="h-7 w-7" />
