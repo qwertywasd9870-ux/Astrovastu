@@ -134,7 +134,7 @@ const STAR_DEFS: StarDef[] = [
   ["crown", 512, 136, 2.3, "#cdf7ff"],
   ["moonA", 596, 152, 1.7, "#e4daff"],
   ["moonB", 640, 212, 1.5, "#e4daff"],
-  ["chin", 512, 398, 1.5, "#a8ecff"],
+  ["chin", 512, 401, 1.5, "#a8ecff"],
   ["neck", 512, 446, 1.4, "#a8ecff"],
   ["shL", 348, 482, 2.0, "#8fd8ff"],
   ["shR", 676, 482, 2.0, "#8fd8ff"],
@@ -153,8 +153,8 @@ const STAR_DEFS: StarDef[] = [
   ["jataR", 840, 296, 1.3, "#bff6ff"],
   ["jataL2", 344, 488, 1.0, "#a8ecff"],
   ["jataR2", 826, 404, 1.0, "#a8ecff"],
-  ["kunL", 442, 367, 1.0, "#ffffff"],
-  ["kunR", 582, 367, 1.0, "#ffffff"],
+  ["kunL", 436, 369, 1.0, "#ffffff"],
+  ["kunR", 588, 369, 1.0, "#ffffff"],
   ["triBase", 985, 1042, 1.4, "#b4a2ff"],
   ["triMid", 985, 690, 1.2, "#9db8ff"],
   ["triDam", 985, 436, 1.3, "#8fd8ff"],
@@ -286,7 +286,7 @@ export function buildMahadeva(dustCount: number): Mahadeva {
     let acc = 0;
     for (let i = 0; i < n; i++) {
       const v = tone.data[i * 4] / 255;
-      if (v > 0.02) acc += Math.pow(v, 1.7);
+      if (v > 0.02) acc += Math.pow(v, 1.4);
       cdf[i] = acc;
     }
     const nFace = Math.round(dustCount * 0.34);

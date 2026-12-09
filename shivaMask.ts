@@ -224,30 +224,35 @@ const bunTwist = (y: number, hw: number): Bez => [
   [CX + hw, y - 12],
 ];
 
-/** the face: forehead, temples, jaw and chin, then every feature as a gap */
-const hairline = (m: number): Bez => [[CX, 214], [CX + m * 28, 205], [CX + m * 55, 222], [CX + m * 57, 258]];
-const jaw = (m: number): Bez => [[CX + m * 57, 258], [CX + m * 67, 304], [CX + m * 60, 352], [CX + m * 14, 396]];
-/** heavy, arched brows: an upper and a lower edge */
-const brow = (m: number): Bez => [[CX + m * 9, 291], [CX + m * 22, 276], [CX + m * 42, 271], [CX + m * 57, 285]];
-const browLow = (m: number): Bez => [[CX + m * 12, 294], [CX + m * 25, 283], [CX + m * 42, 280], [CX + m * 54, 291]];
-/** closed, downcast lotus-petal eyes: lid, crease, lower lid and the kohl wing */
-const eyelid = (m: number): Bez => q2c([CX + m * 11, 301], [CX + m * 31, 317], [CX + m * 52, 298]);
-const eyeCrease = (m: number): Bez => [[CX + m * 15, 295], [CX + m * 28, 289], [CX + m * 44, 289], [CX + m * 56, 295]];
-const eyeLower = (m: number): Bez => q2c([CX + m * 18, 306], [CX + m * 32, 322], [CX + m * 47, 305]);
-const kohl = (m: number): Bez => [[CX + m * 52, 298], [CX + m * 56, 296], [CX + m * 60, 293], [CX + m * 63, 289]];
-const noseBridge = (m: number): Bez => [[CX + m * 9, 304], [CX + m * 10, 318], [CX + m * 14, 328], [CX + m * 19, 334]];
-const noseWing = (m: number): Bez => [[CX + m * 14, 330], [CX + m * 27, 334], [CX + m * 29, 346], [CX + m * 21, 351]];
-const noseBase = (m: number): Bez => [[CX + m * 19, 334], [CX + m * 22, 345], [CX + m * 8, 350], [CX, 344]];
-const philtrum = (m: number): Bez => [[CX + m * 4, 352], [CX + m * 5, 356], [CX + m * 5, 359], [CX + m * 5, 361]];
-const moustache = (m: number): Bez => [[CX + m * 3, 354], [CX + m * 14, 350], [CX + m * 25, 352], [CX + m * 31, 364]];
-const smileLine = (m: number): Bez => [[CX + m * 26, 340], [CX + m * 34, 350], [CX + m * 36, 360], [CX + m * 30, 370]];
-const upperLip = (m: number): Bez => [[CX + m * 19, 366], [CX + m * 11, 361], [CX + m * 5, 360], [CX, 364]];
-const lips: Bez = [[CX - 18, 366], [CX - 8, 372], [CX + 8, 372], [CX + 18, 366]];
-const lowerLip: Bez = [[CX - 13, 376], [CX - 6, 382], [CX + 6, 382], [CX + 13, 376]];
-const chinCrease: Bez = [[CX - 10, 388], [CX - 4, 392], [CX + 4, 392], [CX + 10, 388]];
-const chinShadow: Bez = [[CX - 33, 372], [CX - 22, 405], [CX + 22, 405], [CX + 33, 372]];
-const earRim = (m: number): Bez => [[CX + m * 62, 290], [CX + m * 84, 286], [CX + m * 86, 330], [CX + m * 68, 352]];
-const KUNDALA = { dx: 70, y: 367 };
+/**
+ * the face: a full, serene oval (broad brow, soft cheeks, rounded chin), then every feature as a gentle line.
+ * Proportions follow the classical Shiva portrait: long lotus-petal lids resting closed, thin sweeping brows,
+ * a straight, delicate nose, a faint smile on full lips, and long-lobed ears with kundalas.
+ */
+const CHIN = { x: 21, y: 399 };
+const hairline = (m: number): Bez => [[CX, 214], [CX + m * 30, 205], [CX + m * 58, 222], [CX + m * 61, 258]];
+const jaw = (m: number): Bez => [[CX + m * 61, 258], [CX + m * 75, 306], [CX + m * 66, 362], [CX + m * CHIN.x, CHIN.y]];
+/** long, softly arched brows that sweep out towards the temples: an upper and a lower edge */
+const brow = (m: number): Bez => [[CX + m * 8, 291], [CX + m * 24, 273], [CX + m * 47, 267], [CX + m * 63, 282]];
+const browLow = (m: number): Bez => [[CX + m * 10, 293], [CX + m * 25, 279], [CX + m * 46, 274], [CX + m * 60, 285]];
+/** closed, downcast lotus-petal eyes: lid, fold, and the kohl wing */
+const eyelid = (m: number): Bez => q2c([CX + m * 12, 301], [CX + m * 34, 316], [CX + m * 58, 297]);
+const eyeCrease = (m: number): Bez => [[CX + m * 16, 295], [CX + m * 30, 288], [CX + m * 46, 287], [CX + m * 59, 293]];
+const kohl = (m: number): Bez => [[CX + m * 57, 297], [CX + m * 60, 296], [CX + m * 63, 293], [CX + m * 66, 289]];
+const noseBridge = (m: number): Bez => [[CX + m * 8, 304], [CX + m * 9, 318], [CX + m * 11, 328], [CX + m * 14, 334]];
+const noseWing = (m: number): Bez => [[CX + m * 12, 333], [CX + m * 20, 335], [CX + m * 23, 343], [CX + m * 17, 348]];
+const noseBase = (m: number): Bez => [[CX + m * 16, 336], [CX + m * 17, 345], [CX + m * 7, 349], [CX, 345]];
+const philtrum = (m: number): Bez => [[CX + m * 3, 353], [CX + m * 4, 357], [CX + m * 4, 360], [CX + m * 4, 362]];
+const moustache = (m: number): Bez => [[CX + m * 3, 354], [CX + m * 14, 351], [CX + m * 26, 353], [CX + m * 33, 363]];
+const smileLine = (m: number): Bez => [[CX + m * 25, 342], [CX + m * 32, 351], [CX + m * 34, 360], [CX + m * 29, 369]];
+/** the cupid's bow of the upper lip */
+const upperLip = (m: number): Bez => [[CX + m * 21, 366], [CX + m * 12, 360], [CX + m * 6, 358], [CX, 362]];
+/** the mouth line, its corners lifted in a faint, serene smile */
+const lips: Bez = [[CX - 21, 365], [CX - 10, 369], [CX + 10, 369], [CX + 21, 365]];
+const lowerLip: Bez = [[CX - 15, 374], [CX - 7, 383], [CX + 7, 383], [CX + 15, 374]];
+const chinCrease: Bez = [[CX - 9, 390], [CX - 4, 393], [CX + 4, 393], [CX + 9, 390]];
+const earRim = (m: number): Bez => [[CX + m * 66, 290], [CX + m * 89, 286], [CX + m * 91, 332], [CX + m * 73, 354]];
+const KUNDALA = { dx: 76, y: 369 };
 
 /** the crescent moon cradled in the jata, left of the topknot: outer disc minus inner disc */
 const MOON2 = { o: [440, 150] as P, R: 30, i: [451, 140] as P, r: 25 };
@@ -357,7 +362,7 @@ function facePath(g: Ctx) {
     if (m === 1) {
       g.bezierCurveTo(h[1][0], h[1][1], h[2][0], h[2][1], h[3][0], h[3][1]);
       g.bezierCurveTo(j[1][0], j[1][1], j[2][0], j[2][1], j[3][0], j[3][1]);
-      g.quadraticCurveTo(CX, 404, CX - 14, 396);
+      g.quadraticCurveTo(CX, CHIN.y + 6, CX - CHIN.x, CHIN.y);
     } else {
       g.bezierCurveTo(j[2][0], j[2][1], j[1][0], j[1][1], j[0][0], j[0][1]);
       g.bezierCurveTo(h[2][0], h[2][1], h[1][0], h[1][1], h[0][0], h[0][1]);
@@ -368,7 +373,7 @@ function facePath(g: Ctx) {
 
 function paintFace(g: Ctx) {
   // long, heavy-lobed ears
-  for (const m of [-1, 1]) ell(g, CX + m * 71, 324, 12, 34, m * -0.14);
+  for (const m of [-1, 1]) ell(g, CX + m * 77, 326, 12, 35, m * -0.14);
   facePath(g);
   g.fill();
   g.fillRect(476, 360, 72, 92); // the neck
@@ -380,19 +385,20 @@ function carveHead(g: Ctx) {
   for (const L of MAIN_LOCKS) strandGap(g, L, 0.16, 0.6, 0.24, 4);
 
   for (const m of [-1, 1]) {
-    cut(g, hairline(m), 6);
-    cut(g, jaw(m), 6);
-    cut(g, brow(m), 5);
-    cut(g, eyelid(m), 7);
-    cut(g, eyeCrease(m), 2.5);
-    cut(g, kohl(m), 3);
-    cut(g, noseBridge(m), 4);
-    cut(g, noseWing(m), 3);
-    cut(g, noseBase(m), 4.5);
-    cut(g, moustache(m), 5);
-    cut(g, smileLine(m), 3);
-    cut(g, upperLip(m), 3);
-    cut(g, earRim(m), 5);
+    // fine hairlines only: the face is modelled by light and shade (see paintFaceTone), not by hollows
+    cut(g, hairline(m), 4);
+    cut(g, jaw(m), 3.5);
+    cut(g, brow(m), 3.5);
+    cut(g, eyelid(m), 4);
+    cut(g, eyeCrease(m), 1.5);
+    cut(g, kohl(m), 2.5);
+    cut(g, noseBridge(m), 2);
+    cut(g, noseWing(m), 2);
+    cut(g, noseBase(m), 2.5);
+    cut(g, moustache(m), 3);
+    cut(g, smileLine(m), 2);
+    cut(g, upperLip(m), 2.5);
+    cut(g, earRim(m), 3.5);
     // kundala: a hoop hanging from the lobe, haloed by a gap
     const ex = CX + m * KUNDALA.dx;
     ell(g, ex, KUNDALA.y, 21, 23, 0, true);
@@ -403,10 +409,9 @@ function carveHead(g: Ctx) {
     g.stroke();
     g.restore();
   }
-  cut(g, lips, 4.5);
-  cut(g, lowerLip, 3);
-  cut(g, chinCrease, 3);
-  cut(g, chinShadow, 6);
+  cut(g, lips, 3);
+  cut(g, lowerLip, 2.5);
+  cut(g, chinCrease, 2);
 }
 
 export function paintShiva(g: Ctx, mk: MaskCanvasFactory) {
@@ -627,60 +632,66 @@ export function ornaments(): Ornaments {
     }
   };
 
-  // the third eye: a tall almond with a glowing pupil and a few flame-like rays, and the tripundra's three ash lines across the whole brow
-  poly(q2c([CX, 232], [CX + 13, 252], [CX, 274]), 10, "#ffffff");
-  poly(q2c([CX, 232], [CX - 13, 252], [CX, 274]), 10, "#ffffff");
-  poly(q2c([CX, 238], [CX + 7, 253], [CX, 268]), 8, "#ffe9c2");
-  poly(q2c([CX, 238], [CX - 7, 253], [CX, 268]), 8, "#ffe9c2");
-  beads.push({ x: CX, y: 253, size: 0.5, color: "#fff4dc" }, { x: CX, y: 253, size: 0.28, color: "#ffffff" });
-  for (const [dx, dy, len] of [[0, -1, 9], [-0.55, -0.85, 6], [0.55, -0.85, 6]] as const) {
-    lines.push({ pts: [[CX + dx * 4, 229 + dy * 2], [CX + dx * (4 + len), 229 + dy * (2 + len)]], color: "#ffe9c2" });
+  // the third eye: a tall, upright almond of fire with a glowing pupil and a crown of flame-like rays
+  poly(q2c([CX, 231], [CX + 12, 252], [CX, 275]), 12, "#ffcf8a");
+  poly(q2c([CX, 231], [CX - 12, 252], [CX, 275]), 12, "#ffcf8a");
+  poly(q2c([CX, 238], [CX + 6, 253], [CX, 268]), 10, "#ffefd2");
+  poly(q2c([CX, 238], [CX - 6, 253], [CX, 268]), 10, "#ffefd2");
+  beads.push({ x: CX, y: 253, size: 0.5, color: "#ff9d55" }, { x: CX, y: 253, size: 0.26, color: "#fff4dc" });
+  for (const y of [240, 247, 259, 266]) beads.push({ x: CX, y, size: 0.18, color: "#ffcf8a" });
+  for (const [dx, dy, len] of [[0, -1, 11], [-0.6, -0.8, 8], [0.6, -0.8, 8], [-0.95, -0.3, 5], [0.95, -0.3, 5]] as const) {
+    lines.push({ pts: [[CX + dx * 5, 229 + dy * 2], [CX + dx * (5 + len), 229 + dy * (2 + len)]], color: "#ffd9a0" });
   }
+  // tripundra: three ash lines, drawn as long, tapering arcs that follow the curve of the brow
   for (const [y, hw] of [
-    [237, 49],
-    [248, 48],
-    [259, 46],
+    [237, 50],
+    [248, 52],
+    [259, 50],
   ] as const) {
     for (const m of [-1, 1]) {
-      const B: Bez = [[CX + m * 17, y + 1], [CX + m * 28, y + 3], [CX + m * 40, y + 2], [CX + m * hw, y - 4]];
-      poly(B, 10, "#eaffff");
-      along(B, 5, 0.17, "#ffffff", 0.05, 0.95);
+      const B: Bez = [[CX + m * 21, y + 3], [CX + m * 32, y + 6], [CX + m * 44, y + 4], [CX + m * hw, y - 6]];
+      poly(B, 12, "#e2f6ff");
+      along(B, 6, 0.15, "#ffffff", 0.08, 0.92);
     }
   }
 
-  // the face, drawn in light along its gaps: brows, closed meditating eyes, nose, moustache, lips, jaw
+  // the face, drawn in light: calm brows, closed meditating eyes, a straight nose, a faint smile
   for (const m of [-1, 1]) {
-    poly(brow(m), 12, "#bfeaff");
-    poly(browLow(m), 12, "#6fb4dc");
-    along(brow(m), 6, 0.18, "#e8fbff", 0.1, 0.9);
-    poly(eyelid(m), 12, "#e8fbff");
-    along(eyelid(m), 5, 0.2, "#ffffff", 0.06, 0.94);
-    poly(eyeCrease(m), 10, "#7fc4e6");
-    poly(eyeLower(m), 10, "#4a86b3");
+    poly(brow(m), 14, "#cfeeff");
+    poly(browLow(m), 14, "#7fb8dc");
+    along(brow(m), 7, 0.15, "#eefaff", 0.1, 0.9);
+    // lids resting closed: one soft, lit line with a few long lashes, and a faint fold above
+    poly(eyelid(m), 14, "#f0fbff");
+    along(eyelid(m), 5, 0.17, "#ffffff", 0.06, 0.94);
+    poly(eyeCrease(m), 12, "#5f9fc9");
     poly(kohl(m), 6, "#ffffff");
-    // a few lashes fanning from the lid
-    for (let k = 1; k <= 5; k++) {
-      const t = k / 6;
+    for (let k = 1; k <= 7; k++) {
+      const t = k / 8;
       const c = bez(eyelid(m), t);
-      lines.push({ pts: [c, [c[0] + m * 0.8, c[1] + 3.6]], color: "#cfeeff" });
+      lines.push({ pts: [c, [c[0] + m * 0.6, c[1] + 4.2]], color: "#cfeeff" });
     }
-    poly(noseBridge(m), 8, "#9fd6f2");
-    poly(noseWing(m), 10, "#bff6ff");
-    poly(noseBase(m), 8, "#a8ecff");
-    poly(philtrum(m), 5, "#7fc4e6");
-    poly(moustache(m), 8, "#a8ecff");
-    poly(smileLine(m), 10, "#35688f");
-    poly(upperLip(m), 8, "#e8fbff");
-    poly(jaw(m), 14, "#5b97c6");
-    poly(hairline(m), 10, "#5b97c6");
+    poly(noseBridge(m), 8, "#6aa6cf");
+    poly(noseWing(m), 10, "#a8dcf2");
+    poly(noseBase(m), 8, "#8fcfe8");
+    beads.push({ x: CX + m * 10, y: 346, size: 0.12, color: "#3b6f99" });
+    poly(philtrum(m), 5, "#6fb0d6");
+    poly(moustache(m), 8, "#6fb0d6");
+    poly(smileLine(m), 10, "#2f5f88");
+    poly(upperLip(m), 8, "#ffd9d4");
+    poly(jaw(m), 14, "#4f86b0");
+    poly(hairline(m), 10, "#4f86b0");
     poly(earRim(m), 8, "#7fc4e6");
   }
-  beads.push({ x: CX, y: 342, size: 0.22, color: "#ffffff" });
-  poly(lips, 10, "#ffffff");
-  along(lips, 5, 0.2, "#ffffff", 0.1, 0.9);
-  poly(lowerLip, 8, "#d8f6ff");
-  poly(chinCrease, 5, "#8fd8ff");
-  poly(chinShadow, 12, "#6fb4dc");
+  // lips: rose-gold, so the mouth reads as a mouth and not as a pair of white bars
+  poly(lips, 12, "#ffc9c4");
+  along(lips, 4, 0.24, "#ffe0da", 0.06, 0.94);
+  poly(lowerLip, 10, "#ffb9b6");
+  along(lowerLip, 4, 0.22, "#ffc6c0", 0.12, 0.88);
+  for (const m of [-1, 1]) along(upperLip(m), 4, 0.2, "#ffd0ca", 0.1, 0.9);
+  // a soft line of light down the bridge of the nose, and a bright tip
+  along([[CX, 308], [CX, 322], [CX, 334], [CX, 342]], 6, 0.17, "#d4f2ff");
+  beads.push({ x: CX, y: 343, size: 0.3, color: "#ffffff" });
+  poly(chinCrease, 5, "#6fb0d6");
 
   // the crescent moon in the jata: both of its edges lit, and a trail of tiny stars in its hollow
   const cr = crescentEdges();
@@ -776,7 +787,7 @@ export function paintFaceTone(g: Ctx) {
   g.fillRect(x0, y0, FACE_BOX.w + 40, FACE_BOX.h + 40);
   facePath(g);
   g.clip();
-  g.fillStyle = "#5c5c5c";
+  g.fillStyle = "#686868"; // a luminous mid-tone: the face is lit from within, never hollow
   g.fillRect(x0, y0, FACE_BOX.w + 40, FACE_BOX.h + 40);
 
   const blob = (x: number, y: number, rx: number, ry: number, a: number, white: boolean, rot = 0) => {
@@ -808,50 +819,54 @@ export function paintFaceTone(g: Ctx) {
     g.restore();
   };
 
-  // volumes: forehead, nose, cheekbones and chin catch the light
-  blob(CX, 240, 52, 30, 0.42, true);
-  blob(CX, 320, 7, 24, 0.55, true);
-  blob(CX, 343, 11, 8, 0.8, true);
-  blob(CX, 388, 20, 10, 0.5, true);
+  // volumes: a soft, even glow, brightest on the brow, nose, full cheeks, lips and chin
+  blob(CX, 236, 56, 30, 0.1, true);
+  blob(CX, 352, 52, 42, 0.2, true); // lifts the whole lower face out of shadow
+  blob(CX, 321, 8, 22, 0.55, true);
+  blob(CX, 342, 13, 8, 0.8, true);
+  blob(CX, 389, 24, 11, 0.42, true);
   for (const m of [-1, 1]) {
-    blob(CX + m * 36, 333, 22, 15, 0.42, true, m * 0.4);
-    blob(CX + m * 25, 372, 11, 12, 0.22, true);
-    // hollows: temples, lids, beside the nose, beneath the cheek, behind the jaw
-    blob(CX + m * 53, 254, 13, 30, 0.4, false);
-    blob(CX + m * 33, 304, 25, 12, 0.62, false);
-    blob(CX + m * 19, 318, 7, 16, 0.5, false);
-    blob(CX + m * 14, 346, 5, 3.5, 0.95, false);
-    blob(CX + m * 46, 364, 15, 18, 0.34, false);
-    blob(CX + m * 58, 330, 10, 44, 0.45, false);
+    blob(CX + m * 38, 336, 26, 19, 0.5, true, m * 0.3); // full, rounded cheeks
+    blob(CX + m * 27, 372, 13, 11, 0.2, true);
+    blob(CX + m * 34, 286, 22, 7, 0.18, true); // the brow-bone above the lids
+    // only the faintest shading: temples, lids, the root of the nose, the jaw's edge (to round the face off)
+    blob(CX + m * 60, 258, 10, 30, 0.2, false);
+    blob(CX + m * 35, 306, 22, 6, 0.2, false);
+    blob(CX + m * 17, 316, 5, 12, 0.14, false);
+    blob(CX + m * 11, 347, 3.4, 2.4, 0.5, false); // nostrils
+    blob(CX + m * 68, 340, 9, 50, 0.3, false);
   }
-  blob(CX, 357, 20, 5, 0.6, false);
-  blob(CX, 386, 12, 4, 0.55, false);
-  blob(CX, 222, 46, 9, 0.4, false);
+  blob(CX, 358, 17, 4, 0.3, false);
+  blob(CX, 387, 10, 3, 0.25, false);
+  blob(CX, 221, 50, 9, 0.3, false);
 
-  // brows and lashes are dense hair-light; the eyes themselves rest in shadow
+  // brows, lids and lashes are fine hair-light; closed eyes rest in a soft half-light, never a hollow
   for (const m of [-1, 1]) {
-    stroke(brow(m), 5, "#fff", 0.85);
-    stroke(browLow(m), 3, "#000", 0.45);
-    stroke(eyelid(m), 3.2, "#fff", 0.9);
-    stroke(eyeCrease(m), 2.5, "#000", 0.4);
-    stroke(kohl(m), 3, "#fff", 0.9);
-    stroke(noseWing(m), 3, "#fff", 0.55);
-    stroke(smileLine(m), 3.5, "#000", 0.4);
-    stroke(upperLip(m), 3.5, "#fff", 0.7);
+    stroke(brow(m), 3.4, "#fff", 0.8);
+    stroke(browLow(m), 2, "#000", 0.25);
+    stroke(eyelid(m), 2.6, "#fff", 0.9);
+    stroke(eyeCrease(m), 2, "#000", 0.2);
+    stroke(kohl(m), 2.6, "#fff", 0.85);
+    stroke(noseWing(m), 2.6, "#fff", 0.6);
+    stroke(noseBridge(m), 2, "#fff", 0.4);
+    stroke(smileLine(m), 2.6, "#000", 0.18);
+    stroke(upperLip(m), 3.2, "#fff", 0.75);
+    blob(CX + m * 22, 366, 3, 3, 0.35, false); // the soft dimple at each corner of the smile
   }
-  // lips: the mouth line is dark, the lower lip full and bright
-  stroke(lips, 3.2, "#000", 0.85);
-  stroke(lowerLip, 5, "#fff", 0.75);
-  stroke(chinCrease, 2.4, "#000", 0.5);
+  // lips: a fine mouth line, a full and softly lit lower lip
+  stroke(lips, 2.2, "#000", 0.6);
+  blob(CX, 377, 15, 6, 0.8, true); // full lower lip
+  blob(CX, 362, 13, 3.4, 0.5, true); // upper lip
+  stroke(chinCrease, 2, "#000", 0.25);
 
-  // the ash lines and the third eye
+  // the ash lines (thin, tapering) and the third eye (a narrow, upright flame)
   for (const [y, hw] of [
-    [237, 49],
-    [248, 48],
-    [259, 46],
+    [237, 50],
+    [248, 52],
+    [259, 50],
   ] as const) {
-    for (const m of [-1, 1]) stroke([[CX + m * 17, y + 1], [CX + m * 28, y + 3], [CX + m * 40, y + 2], [CX + m * hw, y - 4]], 3.4, "#fff", 0.95);
+    for (const m of [-1, 1]) stroke([[CX + m * 21, y + 3], [CX + m * 32, y + 6], [CX + m * 44, y + 4], [CX + m * hw, y - 6]], 2.2, "#fff", 0.8);
   }
-  blob(CX, 253, 8, 19, 1, true);
+  blob(CX, 253, 3.4, 9.5, 0.7, true);
   g.restore();
 }
