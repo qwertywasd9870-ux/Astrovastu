@@ -5,7 +5,7 @@ export const scroller: { lenis: Lenis | null } = { lenis: null };
 
 export function scrollToTop(immediate = true) {
   if (scroller.lenis) scroller.lenis.scrollTo(0, { immediate });
-  else window.scrollTo(0, 0);
+  else window.scrollTo({ top: 0, behavior: immediate ? "auto" : "smooth" });
 }
 
 export function scrollToId(id: string) {

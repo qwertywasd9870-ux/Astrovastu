@@ -502,7 +502,7 @@ export default function HomePage() {
 
       {/* ═════════ 10 · Epilogue: we leave the nebula and look back; the stars ignite into Mahadeva ═════════ */}
       <Chapter from={6} to={8}>
-        <Pinned height={380} className="mx-auto w-full max-w-7xl px-5 sm:px-6">
+        <Pinned height={380} className="mx-auto w-full max-w-7xl px-5 max-md:items-end max-md:pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6">
           <div className="scrim relative w-full">
             <ChapterLabel n="05">The return</ChapterLabel>
             <Captions

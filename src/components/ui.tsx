@@ -119,7 +119,7 @@ export function ServiceCard({ s, delay = 0, detailed = false }: { s: Service; de
   return (
     <Reveal delay={delay} className="h-full">
       <article
-        className={`glass glass-hover relative flex h-full flex-col overflow-hidden rounded-[1.75rem] p-7 md:p-8 ${
+        className={`glass glass-hover relative flex h-full flex-col overflow-hidden rounded-[1.75rem] p-6 sm:p-7 md:p-8 ${
           s.popular ? "glass-strong shadow-[0_0_80px_-20px_rgba(157,107,255,0.7)]" : ""
         }`}
       >
@@ -158,16 +158,16 @@ export function ServiceCard({ s, delay = 0, detailed = false }: { s: Service; de
           </p>
         )}
 
-        <div className="relative mt-auto flex items-end justify-between gap-4 pt-8">
+        <div className="relative mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-5 pt-8">
           <div>
-            <p className="text-gradient font-display text-[2.6rem] font-bold leading-none">{formatINR(s.price)}</p>
+            <p className="text-gradient whitespace-nowrap font-display text-[2.3rem] font-bold leading-none sm:text-[2.6rem]">{formatINR(s.price)}</p>
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-mist/75">{s.duration}</p>
           </div>
           <a
             href={bookingLink(s.name)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`btn !px-5 !py-3 !text-[0.85rem] ${s.popular ? "btn-primary" : "btn-ghost"}`}
+            className={`btn !whitespace-nowrap !px-5 !py-3 !text-[0.85rem] ${s.popular ? "btn-primary" : "btn-ghost"}`}
             aria-label={`Book ${s.name} on WhatsApp`}
           >
             Book now →

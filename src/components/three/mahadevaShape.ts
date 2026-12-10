@@ -23,6 +23,8 @@ export const wx = (x: number) => (x - CX) * SCALE;
 export const wy = (y: number) => (BASE - y) * SCALE;
 
 const EYE: [number, number] = [512, 253];
+/** world-space position of the third eye, where the finale ignites (the dissolving asteroids drift toward it) */
+export const EYE_WORLD: [number, number, number] = [wx(EYE[0]), wy(EYE[1]), 0.4];
 /** distance (design px) at which the "awakening" has reached the farthest point */
 const REACH = 900;
 

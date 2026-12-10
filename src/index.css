@@ -568,3 +568,128 @@ body {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
 }
+
+/* ================= mobile hardening ================= */
+
+/*
+ * Grid tracks default to `auto`, which can never shrink below their widest unbreakable child (a nowrap button, a price
+ * row, a long word). On a phone that silently widens the column past the screen, so panels bleed off the right edge and
+ * look off-centre. Every grid starts as ONE shrinkable column and every grid/flex child may shrink; the md:/lg: column
+ * utilities (higher cascade layer) still take over on wider screens.
+ */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.grid > *,
+.flex > * {
+  min-width: 0;
+}
+/* …but icon boxes, avatars and pills must never be squashed by that rule */
+.flex > .shrink-0,
+.flex > [class*="h-1"][class*="w-1"],
+.flex > [class*="h-12"][class*="w-12"],
+.flex > [class*="h-14"][class*="w-14"],
+.flex > [class*="h-16"][class*="w-16"] {
+  min-width: auto;
+}
+
+/* media never exceeds its container */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* clip (not hidden) so sticky "pinned" scenes keep working in Safari: `hidden` would turn <body> into a scroll container */
+body {
+  overflow-x: hidden;
+}
+@supports (overflow: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
+
+/* let long words / URLs / numbers wrap instead of stretching a panel */
+h1,
+h2,
+h3,
+p,
+li,
+dd,
+dt,
+a {
+  overflow-wrap: break-word;
+}
+.btn,
+.eyebrow,
+.font-mono {
+  overflow-wrap: normal;
+}
+
+@media (max-width: 767px) {
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+  .eyebrow {
+    letter-spacing: 0.18em;
+    font-size: 0.68rem;
+    max-width: 100%;
+  }
+  .scrim::before {
+    inset: -3rem -1.25rem;
+  }
+  .prose-cosmic h2 {
+    font-size: 1.65rem;
+  }
+  .prose-cosmic p {
+    font-size: 1.02rem;
+    line-height: 1.8;
+  }
+  /* iOS zooms into any focused field under 16px: keep forms steady */
+  .field {
+    font-size: 16px;
+  }
+}
+
+/* touch devices: no sticky-hover states, comfortable tap targets */
+@media (hover: none) {
+  .btn:hover {
+    transform: none;
+  }
+  .btn,
+  summary,
+  nav a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* iOS Safari gives date/time inputs an intrinsic width that ignores width:100% and pushes the form off-screen */
+input.field[type="date"],
+input.field[type="time"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3.2rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input.field[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* short phones (iPhone SE-class, or with the browser bars showing): drop decorative readouts so pinned copy always fits */
+@media (max-width: 767px) and (max-height: 720px) {
+  .telemetry {
+    display: none;
+  }
+}
