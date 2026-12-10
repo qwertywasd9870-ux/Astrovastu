@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { sample, U } from "./path";
-import { journey } from "@/lib/journey";
+import { LAST, journey } from "@/lib/journey";
 
 type MotionRef = React.RefObject<number>;
 
@@ -11,12 +11,23 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const smooth = THREE.MathUtils.smoothstep;
 
 /**
- * The belt does not vanish when the finale begins: from the moment we leave the nebula the rocks dissolve one by one
- * into stardust (staggered), and the last embers die while Mahadeva's stars are still igniting, so the one scene
- * hands over to the other. (Mahadeva's ignition runs U(6.55)→U(7.85).)
+ * The belt does not vanish when the finale begins. Each rock, at its own moment, first HEATS (its neon rim flares), then
+ * BURNS away through its own noise, and the stardust it sheds is picked up by the <Transmute /> motes, which carry it
+ * across the sky and land it on the exact star of Mahadeva that ignites at that instant. (waypoint indices)
  */
-const FADE_FROM = U(5.75);
-const FADE_TO = U(7.3);
+export const BURN_FROM = 5.85;
+export const BURN_TO = 7.05;
+/** how long one rock takes to burn through (waypoint indices) */
+export const BURN_LEN = 0.42;
+
+/** u (0..1) at which a rock of stagger `out` (0..1) starts to burn */
+export const burnU = (out: number) => (BURN_FROM + out * (BURN_TO - BURN_FROM)) / LAST;
+export const BURN_LEN_U = BURN_LEN / LAST;
+/** past this progress every rock is gone */
+export const ROCKS_GONE_U = burnU(1) + BURN_LEN_U + 0.004;
+
+/** the live belt mesh, so the motes can be born exactly on the rock surfaces */
+export const rockField: { mesh: THREE.InstancedMesh | null } = { mesh: null };
 
 /* ------------------------------------------------------------------ */
 /* One lumpy, cratered rock; every instance gets its own stretch/spin   */
@@ -46,18 +57,21 @@ function rockGeometry() {
 
 const vert = /* glsl */ `
 attribute float aSeed;
-attribute float aOut;
-uniform float uFade;
+attribute float aBurn;
+uniform float uU;
+uniform float uLen;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vLocal;
 varying float vSeed;
 varying float vP;
+varying float vHeat;
 void main() {
-  // each rock leaves at its own moment (aOut staggers them), shrinking as it turns to stardust
-  float p = smoothstep(aOut * 0.55, aOut * 0.55 + 0.45, uFade);
+  // every rock first heats, then burns, each at its own moment (aBurn), shrinking as it turns to stardust
+  float p = smoothstep(aBurn, aBurn + uLen, uU);
   vP = p;
-  vec3 shrunk = position * (1.0 - 0.5 * p * p);
+  vHeat = smoothstep(aBurn - uLen * 1.15, aBurn + uLen * 0.25, uU);
+  vec3 shrunk = position * (1.0 - 0.45 * p * p);
   vec4 mv = modelViewMatrix * instanceMatrix * vec4(shrunk, 1.0);
   mat3 nm = mat3(modelViewMatrix) * mat3(instanceMatrix);
   vN = normalize(nm * normal);
@@ -74,6 +88,7 @@ varying vec3 vV;
 varying vec3 vLocal;
 varying float vSeed;
 varying float vP;
+varying float vHeat;
 float h3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float vn(vec3 p) {
   vec3 i = floor(p);
@@ -88,9 +103,9 @@ float vn(vec3 p) {
 void main() {
   // dissolve: the rock burns away through its own noise, leaving a bright violet-cyan ember edge
   float nz = vn(vLocal * 2.6 + vSeed * 9.0);
-  float burn = vP * 1.35 - 0.12 - nz * 0.45;
+  float burn = vP * 1.3 - 0.1 - nz * 0.5;
   if (burn > 0.0) discard;
-  float ember = smoothstep(-0.16, 0.0, burn) * step(0.001, vP);
+  float ember = smoothstep(-0.2, 0.0, burn) * step(0.001, vP);
 
   vec3 fn = normalize(cross(dFdx(vV), dFdy(vV)));
   vec3 n = normalize(mix(normalize(vN), fn, 0.55));
@@ -115,15 +130,19 @@ void main() {
   // a few glittering mineral veins
   col += vec3(0.4, 0.85, 1.0) * smoothstep(0.86, 0.93, m2) * 0.35 * d1;
 
-  col = mix(col, rimCol * 1.6 + 0.25, ember * 0.9);
+  // just before it lets go, the rock heats: veins and rim flare and the surface starts to glow from within
+  float seam = smoothstep(0.35, 0.8, vn(vLocal * 4.4 + vSeed * 7.0));
+  col += (rimCol * (0.25 + rim * 1.5) + vec3(0.25, 0.55, 0.9) * seam * 0.5) * vHeat;
+
+  col = mix(col, rimCol * 1.6 + 0.25, ember * 0.95);
 
   float a = smoothstep(1.2, 5.5, depth) * (1.0 - smoothstep(110.0, 170.0, depth));
-  a *= 1.0 - smoothstep(0.82, 1.0, vP);
+  a *= 1.0 - smoothstep(0.88, 1.0, vP);
   gl_FragColor = vec4(col, a);
 }
 `;
 
-type Rock = {
+export type Rock = {
   base: THREE.Vector3;
   axis: THREE.Vector3;
   drift: THREE.Vector3;
@@ -131,11 +150,13 @@ type Rock = {
   phase: number;
   scale: number;
   stretch: THREE.Vector3;
-  /** 0..1: when (within the departure window) this rock dissolves; bigger rocks linger longer */
+  /** 0..1: when (within the departure window) this rock burns; bigger rocks linger longer */
   out: number;
+  /** progress (u) at which it starts to burn */
+  burn: number;
 };
 
-function buildRocks(n: number): Rock[] {
+export function buildRocks(n: number): Rock[] {
   const f = sample(0);
   const rocks: Rock[] = [];
   for (let i = 0; i < n; i++) {
@@ -148,6 +169,7 @@ function buildRocks(n: number): Rock[] {
     const base = f.pos!.clone().addScaledVector(f.fwd!, fwd).addScaledVector(f.right!, side).addScaledVector(f.up!, up);
     let scale = 0.18 + Math.pow(Math.random(), 3.2) * 2.6;
     if (Math.random() < 0.04) scale *= 1.8;
+    const out = Math.min(1, Math.random() * 0.86 + Math.min(0.14, scale * 0.05));
     rocks.push({
       base,
       axis: new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(),
@@ -156,28 +178,26 @@ function buildRocks(n: number): Rock[] {
       phase: rnd(0, 6.28),
       scale,
       stretch: new THREE.Vector3(1, rnd(0.55, 1), rnd(0.6, 1.1)),
-      out: Math.min(1, Math.random() * 0.8 + Math.min(0.2, scale * 0.07)),
+      out,
+      burn: burnU(out),
     });
   }
   return rocks;
 }
 
-export function Asteroids({ count, motion }: { count: number; motion: MotionRef }) {
+export function Asteroids({ rocks, motion }: { rocks: Rock[]; motion: MotionRef }) {
+  const count = rocks.length;
   const mesh = useRef<THREE.InstancedMesh>(null);
-  const rocks = useMemo(() => buildRocks(count), [count]);
   const geo = useMemo(() => {
     const g = rockGeometry();
     g.setAttribute("aSeed", new THREE.InstancedBufferAttribute(Float32Array.from({ length: count }, () => Math.random()), 1));
+    g.setAttribute("aBurn", new THREE.InstancedBufferAttribute(Float32Array.from(rocks, (r) => r.burn), 1));
     return g;
-  }, [count]);
-  // (the dissolve order lives on the rocks themselves so the CPU drift and the GPU dissolve agree)
-  useMemo(() => {
-    geo.setAttribute("aOut", new THREE.InstancedBufferAttribute(Float32Array.from(rocks, (r) => r.out), 1));
-  }, [geo, rocks]);
+  }, [count, rocks]);
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { uFade: { value: 0 } },
+        uniforms: { uU: { value: 0 }, uLen: { value: BURN_LEN_U } },
         vertexShader: vert,
         fragmentShader: frag,
         transparent: true,
@@ -193,6 +213,7 @@ export function Asteroids({ count, motion }: { count: number; motion: MotionRef 
     () => () => {
       geo.dispose();
       mat.dispose();
+      rockField.mesh = null;
     },
     [geo, mat],
   );
@@ -200,16 +221,17 @@ export function Asteroids({ count, motion }: { count: number; motion: MotionRef 
   useFrame((_, rawDt) => {
     const m = mesh.current;
     if (!m) return;
-    const fade = smooth(journey.u, FADE_FROM, FADE_TO);
-    // fully dissolved: nothing left to draw until the visitor scrolls back
-    m.visible = fade < 0.999;
+    rockField.mesh = m;
+    const u = journey.u;
+    // fully burnt away: nothing left to draw until the visitor scrolls back
+    m.visible = u < ROCKS_GONE_U;
     if (!m.visible) return;
-    mat.uniforms.uFade.value = fade;
+    mat.uniforms.uU.value = u;
     clock.current += Math.min(rawDt, 0.05) * (motion.current ?? 1);
     const t = clock.current;
     for (let i = 0; i < rocks.length; i++) {
       const r = rocks[i];
-      const gone = smooth(fade, r.out * 0.55, r.out * 0.55 + 0.45);
+      const gone = smooth(u, r.burn, r.burn + BURN_LEN_U);
       // a rock that is leaving also drifts a little way off, like dust released from the belt
       const o = Math.sin(t * 0.05 + r.phase) * (6 + r.scale * 3) + gone * (2.5 + r.scale * 2);
       dummy.position.copy(r.base).addScaledVector(r.drift, o);

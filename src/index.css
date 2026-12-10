@@ -704,8 +704,11 @@ input.field[type="date"]::-webkit-date-and-time-value {
 @media (pointer: coarse) {
   @supports (height: 100lvh) {
     .bg-stage {
+      top: 50%;
       bottom: auto;
       height: 100lvh;
+      /* centred on the *visible* area, so the scene's centre (Mahadeva) stays the centre of what you see whether the address bar is in or out */
+      transform: translate3d(0, -50%, 0);
     }
   }
   /* no hover on touch: don't pay for transitions that can never be seen */

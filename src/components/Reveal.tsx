@@ -23,7 +23,8 @@ export default function Reveal({
       const obs = new IntersectionObserver(
         (entries) => {
           entries.forEach((e) => {
-            if (e.isIntersecting) {
+            // a block the visitor flung straight past (above the viewport now) must be shown too, never left blank on the way back
+            if (e.isIntersecting || e.boundingClientRect.top < (e.rootBounds?.top ?? 0)) {
               e.target.classList.add("in");
               obs.unobserve(e.target);
             }

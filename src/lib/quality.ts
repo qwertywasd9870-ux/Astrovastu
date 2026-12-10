@@ -40,13 +40,23 @@ export type Quality = {
   ambientComets: number;
   /** tumbling asteroids along the flight */
   asteroids: number;
+  /** stardust motes that carry the asteroid belt into the Mahadeva constellation */
+  motes: number;
   /** supernova flare + shockwave events */
   pulses: boolean;
   /** mouse / gyro-less pointer parallax */
   parallax: boolean;
   /** phone / tablet budget in force: paced to 60fps, resolution scaled live, lighter scene */
   mobile?: boolean;
+  /** phones: the resolution (dpr) the canvas starts at, picked from the GPU class and the screen size */
+  dprStart?: number;
+  /** phones: the lowest resolution the live scaler may drop to before the scene itself is lightened */
+  dprMin?: number;
+  /** phones: GPU class 0 (weak) … 3 (flagship) */
+  gpuClass?: GpuClass;
 };
+
+export type GpuClass = 0 | 1 | 2 | 3;
 
 export const TIERS: Record<TierName, Quality> = {
   ultra: {
@@ -65,6 +75,7 @@ export const TIERS: Record<TierName, Quality> = {
     comets: 9,
     ambientComets: 2,
     asteroids: 150,
+    motes: 3600,
     pulses: true,
     parallax: true,
   },
@@ -84,6 +95,7 @@ export const TIERS: Record<TierName, Quality> = {
     comets: 9,
     ambientComets: 2,
     asteroids: 110,
+    motes: 2800,
     pulses: true,
     parallax: true,
   },
@@ -103,6 +115,7 @@ export const TIERS: Record<TierName, Quality> = {
     comets: 6,
     ambientComets: 1,
     asteroids: 64,
+    motes: 1800,
     pulses: true,
     parallax: true,
   },
@@ -122,6 +135,7 @@ export const TIERS: Record<TierName, Quality> = {
     comets: 3,
     ambientComets: 1,
     asteroids: 0,
+    motes: 1000,
     pulses: false,
     parallax: false,
   },
@@ -142,6 +156,7 @@ export const TIERS: Record<TierName, Quality> = {
     comets: 0,
     ambientComets: 0,
     asteroids: 0,
+    motes: 0,
     pulses: false,
     parallax: false,
   },
@@ -161,18 +176,47 @@ function forcedTier(): TierName | null {
   return null;
 }
 
+let gpuCache: string | null = null;
 function gpuString(): string {
+  if (gpuCache !== null) return gpuCache;
   try {
     const c = document.createElement("canvas");
     const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
-    if (!gl) return "none";
+    if (!gl) return (gpuCache = "none");
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const s = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "unknown";
+    const str = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "unknown";
     gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return s.toLowerCase();
+    return (gpuCache = str.toLowerCase());
   } catch {
-    return "none";
+    return (gpuCache = "none");
   }
+}
+
+/**
+ * How much GPU a phone really has: 3 flagship (Adreno 650+, Apple, Mali-G78+, Immortalis, Xclipse), 2 upper-mid,
+ * 1 mid, 0 weak. Read from the GPU string, then clamped by the memory / core count the browser reports.
+ */
+export function gpuClass(): GpuClass {
+  const g = gpuString();
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const cores = nav.hardwareConcurrency || 4;
+  const mem = nav.deviceMemory || (cores >= 8 ? 6 : 3);
+  let c: number;
+  const adreno = g.match(/adreno[^\d]*(\d{3})/);
+  const mali = g.match(/mali[- ]?g?(\d{2,3})/);
+  if (adreno) {
+    const n = +adreno[1];
+    c = n >= 650 ? 3 : n >= 618 ? 2 : n >= 600 ? 1 : 0;
+  } else if (/apple/.test(g)) c = 3;
+  else if (/immortalis|xclipse/.test(g)) c = 3;
+  else if (mali) {
+    const n = +mali[1];
+    c = n >= 700 ? 3 : n >= 600 ? 2 : n >= 78 ? 3 : n >= 76 ? 2 : n >= 71 ? 1 : 0;
+  } else if (/powervr/.test(g)) c = 0;
+  else c = mem >= 6 && cores >= 8 ? 2 : 1;
+  if (mem <= 3) c = Math.min(c, 1);
+  if (cores <= 4) c = Math.min(c, 1);
+  return Math.max(0, Math.min(3, c)) as GpuClass;
 }
 
 export function detectTier(): Detection {
@@ -197,13 +241,9 @@ export function detectTier(): Detection {
   // start optimistic, then subtract
   let score = 3; // 3 ultra · 2 high · 1 medium · 0 low
   if (mobile) {
-    score = 1;
-    reasons.push("mobile");
-    if (mem <= 3 || cores <= 4) {
-      score -= 1;
-      reasons.push("limited phone");
-    }
-    if (mem >= 6 && cores >= 8) score += 1; // flagship phone
+    const cls = gpuClass();
+    score = cls === 3 ? 2 : cls === 2 ? 1 : cls === 1 ? 1 : 0;
+    reasons.push(`mobile · GPU class ${cls}`);
   } else {
     if (cores <= 4) score -= 1;
     if (cores <= 2 || mem <= 2) score -= 1;
@@ -252,33 +292,41 @@ export function isMobileDevice(): boolean {
 }
 
 /**
- * The phone budget. Even a flagship phone has a fraction of a laptop GPU's fill-rate and shares it with the browser's
- * compositor, so a "high" tier meant for a desktop makes scrolling stutter. Every tier is capped here to a scene that a
- * phone can hold at a steady 60fps; the look is the same, the star counts and render resolution are leaner.
+ * Phone budgets, one per GPU class. A phone has a fraction of a laptop GPU's fill-rate and shares it with the browser's
+ * compositor, so the scene is trimmed to what that class can hold at a steady 60fps. The star counts are only half the
+ * story: most of the visible quality is *resolution*, so each class also gets a starting render scale picked from a pixel
+ * budget (see startDpr), and the live governor in GalaxyCanvas then nudges it up or down to fit the real device.
  */
-const MOBILE_CAP = {
-  galaxy: 30000,
-  backdrop: 2600,
-  pathDust: 900,
-  nebulaDust: 1500,
-  armPuffs: 70,
-  skyRes: 1280,
-  skyOctaves: 5,
-  dprMax: 1.25,
-  spikes: 7,
-  mahadeva: 8000,
-  meteors: 3,
-  comets: 4,
-  ambientComets: 1,
-  asteroids: 44,
-} as const;
+const MOBILE_CAPS: Record<GpuClass, Omit<Partial<Quality>, "name">> = {
+  3: { galaxy: 56000, backdrop: 5200, pathDust: 1900, nebulaDust: 3400, armPuffs: 150, skyRes: 2048, skyOctaves: 5, dprMax: 2.25, spikes: 10, mahadeva: 11000, meteors: 5, comets: 7, ambientComets: 2, asteroids: 80, motes: 2600 },
+  2: { galaxy: 38000, backdrop: 3400, pathDust: 1300, nebulaDust: 2300, armPuffs: 100, skyRes: 1536, skyOctaves: 5, dprMax: 1.75, spikes: 8, mahadeva: 8000, meteors: 4, comets: 5, ambientComets: 1, asteroids: 56, motes: 1900 },
+  1: { galaxy: 22000, backdrop: 2000, pathDust: 800, nebulaDust: 1300, armPuffs: 60, skyRes: 1280, skyOctaves: 4, dprMax: 1.4, spikes: 6, mahadeva: 5500, meteors: 3, comets: 4, ambientComets: 1, asteroids: 30, motes: 1300 },
+  0: { galaxy: 12000, backdrop: 1400, pathDust: 500, nebulaDust: 800, armPuffs: 36, skyRes: 1024, skyOctaves: 4, dprMax: 1.1, spikes: 4, mahadeva: 3600, meteors: 2, comets: 3, ambientComets: 1, asteroids: 0, motes: 900 },
+};
+
+/** pixel budget (megapixels of canvas) a phone of each class starts with */
+const START_MP: Record<GpuClass, number> = { 3: 1.5, 2: 1.2, 1: 0.9, 0: 0.55 };
+
+/** the render scale a phone starts at: native when it fits the class's pixel budget, otherwise the largest scale that does */
+export function startDpr(cls: GpuClass, dprMax: number): number {
+  const w = window.innerWidth;
+  const h = Math.max(window.innerHeight, window.screen.height / (window.devicePixelRatio || 1));
+  const fit = Math.sqrt((START_MP[cls] * 1e6) / Math.max(1, w * h));
+  const native = window.devicePixelRatio || 1;
+  return Math.round(Math.max(0.8, Math.min(native, dprMax, fit)) * 8) / 8;
+}
 
 export function qualityFor(name: TierName, forced = false): Quality {
   const base = TIERS[name];
   if (name === "static" || forced || !isMobileDevice()) return base;
-  const out: Quality = { ...base, mobile: true, pulses: false };
-  (Object.keys(MOBILE_CAP) as (keyof typeof MOBILE_CAP)[]).forEach((k) => {
-    out[k] = Math.min(base[k], MOBILE_CAP[k]) as never;
+  const cls = gpuClass();
+  const caps = MOBILE_CAPS[cls];
+  const out: Quality = { ...base, mobile: true, pulses: false, gpuClass: cls };
+  (Object.keys(caps) as (keyof typeof caps)[]).forEach((k) => {
+    const cap = caps[k] as number;
+    (out as Record<string, unknown>)[k] = Math.min(base[k as keyof Quality] as number, cap);
   });
+  out.dprStart = startDpr(cls, out.dprMax);
+  out.dprMin = cls >= 2 ? 0.8 : 0.7;
   return out;
 }

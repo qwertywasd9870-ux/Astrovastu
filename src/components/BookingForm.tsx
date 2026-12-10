@@ -85,7 +85,7 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
         </p>
       </div>
       <p className="mt-3 text-sm text-mist/85">
-        Answer below and your message writes itself. One tap sends it to Priti ji on WhatsApp.
+        Fill in a few details and send them to Priti ji on WhatsApp in one tap.
       </p>
 
       <div className="mt-7 grid gap-5 md:grid-cols-2">
@@ -169,35 +169,6 @@ export default function BookingForm({ id = "book" }: { id?: string }) {
           placeholder="Date, time & place of birth, or what you'd like guidance on"
         />
       </label>
-
-      {/* the message, as it will arrive on WhatsApp */}
-      <div className="mt-8">
-        <p className={lab}>Your message · fills in as you type</p>
-        <div className="rounded-2xl border border-[#25d366]/25 bg-[#07130f]/70 p-4 sm:p-5">
-          <div className="rounded-2xl rounded-tl-md bg-[#0b2b21] px-4 py-4 text-[0.92rem] leading-relaxed text-[#e7fff3] shadow-inner sm:px-5">
-            <p>Namaste Priti ji 🙏</p>
-            <p className="mt-2">I would like to book an appointment.</p>
-            <ul className="mt-3 space-y-1">
-              {rows.map((r) => (
-                <li key={r.label}>
-                  <b className="font-semibold">{r.label}:</b>{" "}
-                  {r.value ? (
-                    <span className="text-[#7ff0b6]">{r.value}</span>
-                  ) : (
-                    <span className="text-[#e7fff3]/45">{r.placeholder}</span>
-                  )}
-                </li>
-              ))}
-              {note && (
-                <li className="break-words">
-                  <b className="font-semibold">Birth details / note:</b> <span className="text-[#7ff0b6]">{note}</span>
-                </li>
-              )}
-            </ul>
-            <p className="mt-3">Please let me know the available slots. Thank you!</p>
-          </div>
-        </div>
-      </div>
 
       {error && (
         <p role="alert" className="mt-5 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">

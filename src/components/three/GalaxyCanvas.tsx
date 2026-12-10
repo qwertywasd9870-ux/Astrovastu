@@ -9,12 +9,14 @@ import { NebulaDust, NebulaSky } from "./sky";
 import { BrightStars } from "./brightStars";
 import { Comets } from "./comets";
 import { AmbientComets, CosmicPulse, ShootingStars } from "./streaks";
-import { Asteroids } from "./asteroids";
+import { Asteroids, buildRocks } from "./asteroids";
 import { Mahadeva } from "./Mahadeva";
+import { buildMahadeva } from "./mahadevaShape";
+import { Transmute } from "./transmute";
 import { sample } from "./path";
 import { U, U6, journey } from "@/lib/journey";
 import { boot } from "@/lib/boot";
-import { targetProgress } from "@/lib/progress";
+import { finale, targetProgress } from "@/lib/progress";
 import { qualityFor, stepDown, type Quality, type TierName } from "@/lib/quality";
 
 type MotionRef = React.RefObject<number>;
@@ -40,8 +42,11 @@ type MotionRef = React.RefObject<number>;
 
 /** half-width (world units) the finale must show: the zodiac ring plus a little drift margin */
 const FINALE_HALF_WIDTH = 41;
-/** on portrait screens, how far (fraction of screen height) the finale figure is lifted above centre */
-const FINALE_LIFT = 0.2;
+/**
+ * On portrait screens Mahadeva sits in the exact centre of the screen. Only once the closing copy slides up over him does he
+ * glide up (by at most this fraction of the screen height) to leave it room, see finale.cover in lib/progress.
+ */
+const FINALE_LIFT = 0.15;
 
 const smoothstep = THREE.MathUtils.smoothstep;
 const clamp = THREE.MathUtils.clamp;
@@ -77,7 +82,8 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
     if (st.u < 0) st.u = target;
     const prev = st.u;
     // critically-damped-style chase: soft start, soft stop, never rigid
-    st.u = THREE.MathUtils.damp(st.u, target, 2.4, dt);
+    // (the further behind the camera is, the harder it chases: after a sudden fling it catches up at once instead of lagging)
+    st.u = THREE.MathUtils.damp(st.u, target, 2.4 + clamp(Math.abs(target - st.u) * 14, 0, 3.2), dt);
     st.px = THREE.MathUtils.damp(st.px, st.tx, 2, dt);
     st.py = THREE.MathUtils.damp(st.py, st.ty, 2, dt);
     journey.u = st.u;
@@ -131,7 +137,7 @@ function Rig({ motion, parallax }: { motion: MotionRef; parallax: boolean }) {
     const wide = clamp((asp - 0.95) / 0.65, 0, 1);
     st.shift = THREE.MathUtils.damp(st.shift, f.shift * wide, 6, dt);
     // …and on phones the figure is lifted into the upper part of the screen, so the copy can sit beneath it
-    st.lift = THREE.MathUtils.damp(st.lift, FINALE_LIFT * portraitK * smoothstep(st.u, U(6.3), U(7.4)), 6, dt);
+    st.lift = THREE.MathUtils.damp(st.lift, FINALE_LIFT * portraitK * finale.cover * smoothstep(st.u, U(6.3), U(7.4)), 4, dt);
     const key = `${size.width}x${size.height}:${st.shift.toFixed(4)}:${st.lift.toFixed(4)}`;
     if (key !== st.view) {
       st.view = key;
@@ -195,9 +201,20 @@ function GalaxyFade({ target }: { target: React.RefObject<THREE.Points | null> }
  *
  * It never steps back up, so it can't flap.
  */
-const MIN_DPR = 0.75;
-function Governor({ onSlow, mobile }: { onSlow: (fps: number) => void; mobile: boolean }) {
-  const a = useRef({ warm: 0, n: 0, t: 0, slow: 0, settle: 0 });
+function Governor({
+  onSlow,
+  onDpr,
+  mobile,
+  minDpr,
+  maxDpr,
+}: {
+  onSlow: (fps: number) => void;
+  onDpr: (dpr: number) => void;
+  mobile: boolean;
+  minDpr: number;
+  maxDpr: number;
+}) {
+  const a = useRef({ warm: 0, n: 0, t: 0, slow: 0, good: 0, settle: 0, ceil: maxDpr });
   const setDpr = useThree((s) => s.setDpr);
   useFrame((st, dt) => {
     if (document.hidden || dt > 0.3) return;
@@ -217,7 +234,7 @@ function Governor({ onSlow, mobile }: { onSlow: (fps: number) => void; mobile: b
       }
       return;
     }
-    if (s.n < 50) return;
+    if (s.n < 45) return;
     const fps = s.n / s.t;
     s.n = 0;
     s.t = 0;
@@ -226,14 +243,28 @@ function Governor({ onSlow, mobile }: { onSlow: (fps: number) => void; mobile: b
       s.settle--;
       return;
     }
-    s.slow = fps < 55 ? s.slow + 1 : 0;
-    if (s.slow < 2) return;
-    s.slow = 0;
     const cur = st.viewport.dpr;
-    if (cur > MIN_DPR + 0.01) {
-      setDpr(Math.max(MIN_DPR, cur - 0.125));
+    // dynamic resolution: a clearly slow stretch (a sudden fling, a hot phone) steps the resolution down quickly; a
+    // long clean stretch probes one notch back up, but never past a level that has already failed
+    s.slow = fps < 40 ? s.slow + 2 : fps < 55 ? s.slow + 1 : 0;
+    s.good = fps >= 57 ? s.good + 1 : 0;
+    if (s.slow >= 3) {
+      s.slow = 0;
+      s.good = 0;
+      if (cur > minDpr + 0.01) {
+        const next = Math.max(minDpr, cur - (fps < 40 ? 0.25 : 0.125));
+        s.ceil = Math.min(s.ceil, next);
+        setDpr(next);
+        onDpr(next);
+        s.settle = 1;
+      } else if (fps < 34) onSlow(fps);
+    } else if (s.good >= 7 && cur < Math.min(s.ceil, maxDpr) - 0.01) {
+      s.good = 0;
+      const next = Math.min(Math.min(s.ceil, maxDpr), cur + 0.125);
+      setDpr(next);
+      onDpr(next);
       s.settle = 1;
-    } else if (fps < 34) onSlow(fps);
+    }
   });
   return null;
 }
@@ -292,16 +323,21 @@ function Scene({
   motion,
   q,
   onSlow,
+  onDpr,
   governed,
   onReady,
 }: {
   motion: MotionRef;
   q: Quality;
   onSlow: (fps: number) => void;
+  onDpr: (dpr: number) => void;
   governed: boolean;
   onReady: () => void;
 }) {
   const armPuffs = useArmPuffs(q.armPuffs);
+  // one constellation and one belt, shared: the motes need to know exactly which rock burns when and which star ignites when
+  const shape = useMemo(() => (q.mahadeva > 0 ? buildMahadeva(q.mahadeva) : null), [q.mahadeva]);
+  const rocks = useMemo(() => buildRocks(q.asteroids), [q.asteroids]);
   const galaxy = useRef<THREE.Points>(null);
 
   return (
@@ -310,7 +346,7 @@ function Scene({
       <ambientLight intensity={0.45} />
       <Rig motion={motion} parallax={q.parallax} />
       {q.mobile && <FramePacer />}
-      {governed && <Governor onSlow={onSlow} mobile={!!q.mobile} />}
+      {governed && <Governor onSlow={onSlow} onDpr={onDpr} mobile={!!q.mobile} minDpr={q.dprMin ?? 0.75} maxDpr={q.dprMax} />}
       <ReadyGate onReady={onReady} />
       <NebulaSky res={q.skyRes} octaves={q.skyOctaves} motion={motion} />
       <Backdrop count={q.backdrop} motion={motion} />
@@ -330,8 +366,9 @@ function Scene({
       {q.pulses && <CosmicPulse motion={motion} />}
       {/* and the flight is eventful: comets, an asteroid belt, and Mahadev */}
       <Comets motion={motion} count={q.comets} />
-      <Asteroids motion={motion} count={q.asteroids} />
-      {q.mahadeva > 0 && <Mahadeva motion={motion} dust={q.mahadeva} />}
+      <Asteroids motion={motion} rocks={rocks} />
+      {shape && <Mahadeva motion={motion} shape={shape} />}
+      {shape && q.motes > 0 && <Transmute shape={shape} rocks={rocks} count={q.motes} />}
     </>
   );
 }
@@ -362,6 +399,9 @@ export default function GalaxyCanvas({
 }) {
   const motion = useRef(1);
   const q = useMemo(() => qualityFor(tier, forced), [tier, forced]);
+  // the resolution the live scaler settled on survives a tier change, so a step down never snaps back to a heavier render
+  const dprMemo = useRef<number | null>(null);
+  const onDpr = useMemo(() => (v: number) => void (dprMemo.current = v), []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -384,7 +424,7 @@ export default function GalaxyCanvas({
     <Boundary onFail={() => onTier("static")}>
       <Canvas
         key={tier}
-        dpr={[1, q.dprMax]}
+        dpr={q.mobile ? Math.min(q.dprStart ?? 1, dprMemo.current ?? 99) : [1, q.dprMax]}
         frameloop={q.mobile ? "never" : "always"}
         camera={{ fov: 46, near: 0.1, far: 1400, position: [0, 62, 50] }}
         gl={{ antialias: false, powerPreference: tier === "low" ? "default" : "high-performance", alpha: false, stencil: false, depth: true }}
@@ -396,7 +436,7 @@ export default function GalaxyCanvas({
           });
         }}
       >
-        <Scene motion={motion} q={q} governed={!forced} onSlow={() => onTier(stepDown(tier))} onReady={onReady} />
+        <Scene motion={motion} q={q} governed={!forced} onSlow={() => onTier(stepDown(tier))} onDpr={onDpr} onReady={onReady} />
       </Canvas>
     </Boundary>
   );

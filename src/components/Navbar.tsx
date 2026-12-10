@@ -2,7 +2,7 @@
 import Link from "@/components/Link";
 import { usePathname } from "@/lib/nav";
 import { useEffect, useRef, useState } from "react";
-import { NAV, SITE, bookingLink } from "@/lib/site";
+import { NAV, SITE, bookingLink, whatsappLink } from "@/lib/site";
 
 export function LogoMark({ size = 36 }: { size?: number }) {
   return (
@@ -18,6 +18,84 @@ export function LogoMark({ size = 36 }: { size?: number }) {
       <circle cx="32" cy="32" r="21" fill="none" stroke="url(#lm)" strokeWidth="1" strokeDasharray="2 4" opacity=".6" />
       <path d="M32 9 L37.5 26.5 L55 32 L37.5 37.5 L32 55 L26.5 37.5 L9 32 L26.5 26.5 Z" fill="url(#lm)" />
     </svg>
+  );
+}
+
+/** the Payment section of the hamburger menu: UPI / GPay number with one-tap copy, plus the steps and a screenshot shortcut */
+function MenuPayment({ open, delay, close }: { open: boolean; delay: number; close: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const number = SITE.payment.upiNumber;
+
+  async function copy() {
+    const plain = number.replace(/\s+/g, "");
+    try {
+      await navigator.clipboard.writeText(plain);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = plain;
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        /* nothing else to try */
+      }
+      t.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  return (
+    <section
+      aria-labelledby="menu-payment"
+      style={{ transitionDelay: open ? `${delay}ms` : "0ms" }}
+      className={`glass mt-8 rounded-3xl p-5 transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan/25 to-violet/25 text-lg text-cyan">₹</span>
+        <div className="min-w-0">
+          <p className="eyebrow !px-3 !py-1 !text-[0.56rem]">Payment</p>
+          <h3 id="menu-payment" className="mt-1 font-display text-lg leading-tight text-white">
+            UPI &amp; Google Pay
+          </h3>
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 p-3.5">
+        <div className="min-w-0">
+          <p className="text-[0.6rem] uppercase tracking-[0.25em] text-lilac">UPI / GPay number</p>
+          <p className="mt-1 font-display text-xl tracking-wide text-white">{number}</p>
+          <p className="mt-0.5 text-xs text-mist/75">{SITE.payment.payeeName}</p>
+        </div>
+        <button
+          type="button"
+          onClick={copy}
+          aria-live="polite"
+          className="shrink-0 rounded-full border border-cyan/40 bg-cyan/10 px-4 py-2 text-xs font-semibold text-cyan active:scale-95"
+        >
+          {copied ? "Copied ✓" : "Copy"}
+        </button>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <Link href="/services#payment" onClick={close} className="btn btn-ghost !px-3 !py-2.5 !text-[0.78rem]">
+          How to pay
+        </Link>
+        <a
+          href={whatsappLink("Namaste, I have made the payment for my consultation. Sharing the screenshot here.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={close}
+          className="btn btn-ghost !px-3 !py-2.5 !text-[0.78rem]"
+        >
+          Send screenshot
+        </a>
+      </div>
+      <p className="mt-3 text-[0.7rem] leading-relaxed text-mist/70">Pay only after your slot is confirmed. We never ask for card details, OTPs or UPI PINs.</p>
+    </section>
   );
 }
 
@@ -129,31 +207,35 @@ export default function Navbar() {
         />
       </header>
 
-      {/* mobile menu */}
+      {/* mobile menu: scrolls on short screens so the payment section is always reachable */}
       <div
-        className={`fixed inset-0 z-40 flex flex-col justify-center bg-[#03020c]/92 px-8 backdrop-blur-2xl transition-all duration-500 lg:hidden ${
+        data-lenis-prevent
+        className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-[#03020c]/[0.985] transition-all duration-500 lg:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
-        <nav className="flex flex-col gap-1" aria-label="Mobile">
-          {NAV.map((n, i) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              onClick={() => setOpen(false)}
-              style={{ transitionDelay: open ? `${i * 50}ms` : "0ms" }}
-              className={`font-display text-4xl font-semibold transition-all duration-500 ${
-                open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-              } ${isActive(n.href) ? "text-gradient" : "text-white/85"}`}
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <a href={bookingLink()} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="btn btn-primary mt-8 self-start">
-          Book Consultation
-        </a>
-        <p className="mt-6 text-sm text-mist/80">{SITE.phoneDisplay} · Alkapuri, Vadodara</p>
+        <div className="flex min-h-full flex-col justify-center px-7 pb-[max(2rem,env(safe-area-inset-bottom))] pt-24">
+          <nav className="flex flex-col gap-0.5" aria-label="Mobile">
+            {NAV.map((n, i) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={() => setOpen(false)}
+                style={{ transitionDelay: open ? `${i * 50}ms` : "0ms" }}
+                className={`font-display text-[2rem] font-semibold leading-tight transition-all duration-500 sm:text-4xl ${
+                  open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                } ${isActive(n.href) ? "text-gradient" : "text-white/85"}`}
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <a href={bookingLink()} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="btn btn-primary mt-7 self-start">
+            Book Consultation
+          </a>
+          <MenuPayment open={open} delay={NAV.length * 50 + 40} close={() => setOpen(false)} />
+          <p className="mt-6 text-sm text-mist/80">{SITE.phoneDisplay} · Alkapuri, Vadodara</p>
+        </div>
       </div>
     </>
   );

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { chapters, rangeFor, type ChapterReg } from "@/lib/journey";
+import { isCoarse, stableVh } from "@/lib/viewport";
 
 const clamp = THREE.MathUtils.clamp;
 
@@ -15,6 +16,13 @@ let dirty = true;
 let stamp = 0;
 let count = -1;
 let watching = false;
+let lastW = 0;
+
+/**
+ * The closing copy of the finale. `cover` rises from 0 to 1 as that copy slides up the screen, and the camera uses it to
+ * lift Mahadeva out of its way: he stays dead-centre until the copy actually arrives.
+ */
+export const finale = { cover: 0, top: Infinity, el: null as HTMLElement | null };
 
 function watch() {
   if (watching || typeof window === "undefined") return;
@@ -22,7 +30,15 @@ function watch() {
   const mark = () => {
     dirty = true;
   };
-  window.addEventListener("resize", mark, { passive: true });
+  lastW = window.innerWidth;
+  // on a phone the address bar sliding in and out fires `resize` mid-scroll. Nothing in the page's layout depends on that
+  // (everything is sized in svh / lvh), so a height-only resize must not force a re-measure of every chapter
+  const onResize = () => {
+    if (isCoarse() && window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    dirty = true;
+  };
+  window.addEventListener("resize", onResize, { passive: true });
   window.addEventListener("orientationchange", mark, { passive: true });
   window.addEventListener("load", mark);
   document.fonts?.ready.then(mark).catch(() => {});
@@ -37,6 +53,9 @@ function measure() {
       return { c, top: r.top + y, bottom: r.bottom + y };
     })
     .sort((a, b) => a.top - b.top);
+  const f = document.querySelector<HTMLElement>("[data-finale-copy]");
+  finale.el = f;
+  finale.top = f ? f.getBoundingClientRect().top + y : Infinity;
   dirty = false;
   stamp = performance.now();
   count = chapters.size;
@@ -44,12 +63,16 @@ function measure() {
 
 /** where the page is, as journey progress */
 export function targetProgress(path: string): number {
-  const vh = window.innerHeight;
+  const vh = stableVh();
   if (path === "/" && chapters.size > 0) {
     watch();
     // (a slow safety refresh also catches late layout shifts such as images or fonts settling)
     if (dirty || count !== chapters.size || performance.now() - stamp > 2500) measure();
     const y = window.scrollY;
+    // 0 while the closing copy is still below the fold, 1 once it has climbed to the middle of the screen
+    const top = finale.top - y;
+    finale.cover = clamp((vh * 0.92 - top) / (vh * 0.42), 0, 1);
+    finale.cover = finale.cover * finale.cover * (3 - 2 * finale.cover);
     const L = Math.min(y, vh * 0.5);
     const list = metrics;
     const first = list[0];
@@ -67,6 +90,7 @@ export function targetProgress(path: string): number {
     }
     return list[list.length - 1].c.b;
   }
+  finale.cover = 0;
   const el = document.documentElement;
   const max = Math.max(1, el.scrollHeight - vh);
   const p = clamp(window.scrollY / max, 0, 1);

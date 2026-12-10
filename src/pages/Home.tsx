@@ -506,7 +506,7 @@ export default function HomePage() {
           <div className="scrim relative w-full">
             <ChapterLabel n="05">The return</ChapterLabel>
             <Captions
-              className="mt-6 h-[17rem] max-w-3xl sm:mt-7 sm:h-[15rem] md:h-[17rem]"
+              className="mt-6 h-[9.75rem] max-w-3xl sm:mt-7 md:h-[17rem]"
               lines={[
                 {
                   from: 5.9,
@@ -516,7 +516,7 @@ export default function HomePage() {
                       <h2 className={big}>
                         Every journey <span className="text-gradient italic">leaves the nebula.</span>
                       </h2>
-                      <p className={sub}>
+                      <p className={`${sub} max-md:hidden`}>
                         You arrive with a question. You leave with a chart, a plan and a calmer mind, and the whole sky a little clearer.
                       </p>
                     </>
@@ -530,7 +530,7 @@ export default function HomePage() {
                       <h2 className={big}>
                         The sky keeps a place <span className="text-gradient italic">for stillness.</span>
                       </h2>
-                      <p className={sub}>
+                      <p className={`${sub} max-md:hidden`}>
                         Beyond the planets and the noise, the old sky holds one figure unmoving: Mahadeva, the great yogi, seated at the
                         centre of all motion.
                       </p>
@@ -539,7 +539,7 @@ export default function HomePage() {
                 },
               ]}
             />
-            <div className="mt-6">
+            <div className="mt-6 max-md:hidden">
               <Telemetry
                 items={[
                   ["Constellation", "Mahadeva · the still point"],
@@ -553,8 +553,9 @@ export default function HomePage() {
 
       {/* ═════════ 11 · Finale: the whole sky, held still ═════════ */}
       <Chapter from={8} to={8} className="relative flex min-h-[110svh] items-end">
-        <div className="mx-auto w-full max-w-7xl px-5 pb-16 pt-[52svh] sm:px-6 md:pb-24">
-          <div className="scrim relative max-w-2xl">
+        {/* on phones the copy starts a full screen down: Mahadeva owns the centre of the screen until it climbs up to meet him */}
+        <div className="mx-auto w-full max-w-7xl px-5 pb-16 pt-[72svh] sm:px-6 md:pb-24 md:pt-[52svh]">
+          <div data-finale-copy className="scrim relative max-w-2xl">
             <Reveal>
               <p className="eyebrow">Shree AstroVastu · Alkapuri, Vadodara</p>
             </Reveal>

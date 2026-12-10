@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { U, journey } from "@/lib/journey";
-import { buildMahadeva } from "./mahadevaShape";
+import type { Mahadeva as MahadevaData } from "./mahadevaShape";
 import { useSpikeTexture } from "./brightStars";
 import { useGlowTexture } from "./particles";
 
@@ -94,10 +94,14 @@ void main() {
 
 const GANGA = 460;
 
-export function Mahadeva({ motion, dust }: { motion: MotionRef; dust: number }) {
+/** waypoint indices between which the constellation ignites (the asteroid motes are timed against this) */
+export const REVEAL_FROM = 6.55;
+export const REVEAL_TO = 7.85;
+
+export function Mahadeva({ motion, shape }: { motion: MotionRef; shape: MahadevaData }) {
   const spike = useSpikeTexture();
   const glow = useGlowTexture();
-  const m = useMemo(() => buildMahadeva(dust), [dust]);
+  const m = shape;
   useEffect(
     () => () => {
       [m.dust, m.beads, m.lines, m.stars, m.ringBeads, m.ringTicks, m.ringStars].forEach((g) => g.dispose());
@@ -233,7 +237,7 @@ export function Mahadeva({ motion, dust }: { motion: MotionRef; dust: number }) 
       return;
     }
 
-    const reveal = smooth(u, U(6.55), U(7.85));
+    const reveal = smooth(u, U(REVEAL_FROM), U(REVEAL_TO));
     const cam = state.camera as THREE.PerspectiveCamera;
     const px = (state.size.height * state.viewport.dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
     uniforms.points.uPx.value = px;
