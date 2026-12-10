@@ -62,14 +62,27 @@ export default function GalaxyBackground() {
 
   useEffect(() => {
     let raf = 0;
+    let vo = -1;
+    let wo = -1;
     const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden) return;
       const u = journey.u;
       // deepest while we are inside the nebula reading, lifting for the finale so the stars can shine
       const inside = Math.min(1, u / U(5));
       const finale = Math.min(1, Math.max(0, (u - U(6.2)) / (U(7.6) - U(6.2))));
-      if (veil.current) veil.current.style.opacity = String((0.5 + 0.5 * inside) * (1 - 0.7 * finale));
-      if (warp.current) warp.current.style.opacity = String(Math.min(0.55, Math.abs(journey.vel) * 2.4));
-      raf = requestAnimationFrame(tick);
+      const v = (0.5 + 0.5 * inside) * (1 - 0.7 * finale);
+      const w = Math.min(0.55, Math.abs(journey.vel) * 2.4);
+      // only touch the DOM when a value really moved: a full-screen layer that restyles every frame costs the compositor
+      if (veil.current && Math.abs(v - vo) > 0.004) {
+        vo = v;
+        veil.current.style.opacity = v.toFixed(3);
+      }
+      if (warp.current && Math.abs(w - wo) > 0.01) {
+        wo = w;
+        warp.current.style.opacity = w.toFixed(2);
+        warp.current.style.visibility = w < 0.02 ? "hidden" : "visible";
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -78,7 +91,7 @@ export default function GalaxyBackground() {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 bg-[#03020c]">
+    <div aria-hidden className="bg-stage pointer-events-none fixed inset-0 z-0 bg-[#03020c]">
       {tier === "static" ? (
         <NebulaFallback animate={!reduced} />
       ) : (
@@ -100,7 +113,7 @@ export default function GalaxyBackground() {
       <div
         ref={warp}
         className="absolute inset-0 opacity-0"
-        style={{ background: "radial-gradient(ellipse at center, transparent 35%, rgba(70,90,255,.16) 100%)" }}
+        style={{ visibility: "hidden", background: "radial-gradient(ellipse at center, transparent 35%, rgba(70,90,255,.16) 100%)" }}
       />
     </div>
   );

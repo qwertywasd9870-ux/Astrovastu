@@ -1,6 +1,6 @@
 
 import * as THREE from "three";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, advance, useFrame, useThree } from "@react-three/fiber";
 import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "@/lib/nav";
 import { Backdrop, DiscHaze, Galaxy, Glow, PathDust } from "./particles";
@@ -15,7 +15,7 @@ import { sample } from "./path";
 import { U, U6, journey } from "@/lib/journey";
 import { boot } from "@/lib/boot";
 import { targetProgress } from "@/lib/progress";
-import { TIERS, stepDown, type Quality, type TierName } from "@/lib/quality";
+import { qualityFor, stepDown, type Quality, type TierName } from "@/lib/quality";
 
 type MotionRef = React.RefObject<number>;
 
@@ -187,13 +187,19 @@ function GalaxyFade({ target }: { target: React.RefObject<THREE.Points | null> }
 }
 
 /**
- * Frame-time governor. After the warm-up (shader compiles, intro) it averages
- * ~2 s of frames; if the device can't hold ~40fps the tier steps down and the
- * scene rebuilds lighter. It never steps back up, so it can't flap.
+ * Frame-time governor. After the warm-up (shader compiles, intro) it averages a couple of seconds of frames.
+ *
+ *  - desktop / laptop: if the device can't hold ~40fps the tier steps down and the scene rebuilds lighter (unchanged).
+ *  - phones & tablets: the render *resolution* is trimmed a notch at a time (no rebuild, no hitch) until the frame rate
+ *    holds ~60. Only if even the lowest resolution can't keep up does the tier step down.
+ *
+ * It never steps back up, so it can't flap.
  */
-function Governor({ onSlow }: { onSlow: (fps: number) => void }) {
-  const a = useRef({ warm: 0, n: 0, t: 0 });
-  useFrame((_, dt) => {
+const MIN_DPR = 0.75;
+function Governor({ onSlow, mobile }: { onSlow: (fps: number) => void; mobile: boolean }) {
+  const a = useRef({ warm: 0, n: 0, t: 0, slow: 0, settle: 0 });
+  const setDpr = useThree((s) => s.setDpr);
+  useFrame((st, dt) => {
     if (document.hidden || dt > 0.3) return;
     const s = a.current;
     if (s.warm < 150) {
@@ -202,13 +208,70 @@ function Governor({ onSlow }: { onSlow: (fps: number) => void }) {
     }
     s.t += dt;
     s.n++;
-    if (s.n >= 110) {
-      const fps = s.n / s.t;
-      s.n = 0;
-      s.t = 0;
-      if (fps < 38) onSlow(fps);
+    if (!mobile) {
+      if (s.n >= 110) {
+        const fps = s.n / s.t;
+        s.n = 0;
+        s.t = 0;
+        if (fps < 38) onSlow(fps);
+      }
+      return;
     }
+    if (s.n < 50) return;
+    const fps = s.n / s.t;
+    s.n = 0;
+    s.t = 0;
+    // right after a resolution change the first window is polluted by the buffer re-allocation: let it settle
+    if (s.settle > 0) {
+      s.settle--;
+      return;
+    }
+    s.slow = fps < 55 ? s.slow + 1 : 0;
+    if (s.slow < 2) return;
+    s.slow = 0;
+    const cur = st.viewport.dpr;
+    if (cur > MIN_DPR + 0.01) {
+      setDpr(Math.max(MIN_DPR, cur - 0.125));
+      s.settle = 1;
+    } else if (fps < 34) onSlow(fps);
   });
+  return null;
+}
+
+/**
+ * Phones: paces the scene to a rock-steady 60fps. Many phones now run 90/120Hz screens; rendering every refresh would
+ * double the GPU work and, the moment the device can't sustain it, give an uneven 70-90fps judder. On a 120Hz screen
+ * every second refresh is used (an even 60); on a 60Hz screen every frame is used. Drives R3F manually
+ * (frameloop="never") so the cadence is exact, and idles completely while the tab is hidden.
+ */
+function FramePacer() {
+  useEffect(() => {
+    let raf = 0;
+    let prev = 0;
+    let last = 0;
+    let gap = 0; // minimum ms between rendered frames (0 = every refresh)
+    const t0 = performance.now();
+    const deltas: number[] = [];
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (prev) {
+        deltas.push(now - prev);
+        if (deltas.length > 90) deltas.shift();
+        // re-measure the display's refresh interval every ~30 frames, from the quicker quartile (robust to hitches)
+        if (deltas.length >= 30 && deltas.length % 30 === 0) {
+          const sorted = [...deltas].sort((x, y) => x - y);
+          gap = sorted[Math.floor(sorted.length * 0.25)] < 10.5 ? 13.5 : 0;
+        }
+      }
+      prev = now;
+      if (document.hidden) return;
+      if (gap && now - last < gap) return;
+      last = now;
+      advance((now - t0) / 1000);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   return null;
 }
 
@@ -246,12 +309,13 @@ function Scene({
       <color attach="background" args={["#03020c"]} />
       <ambientLight intensity={0.45} />
       <Rig motion={motion} parallax={q.parallax} />
-      {governed && <Governor onSlow={onSlow} />}
+      {q.mobile && <FramePacer />}
+      {governed && <Governor onSlow={onSlow} mobile={!!q.mobile} />}
       <ReadyGate onReady={onReady} />
       <NebulaSky res={q.skyRes} octaves={q.skyOctaves} motion={motion} />
       <Backdrop count={q.backdrop} motion={motion} />
       <Spinner motion={motion}>
-        <Galaxy ref={galaxy} count={q.galaxy} size={q.name === "low" ? 3.5 : q.name === "medium" ? 2.9 : 2.4} />
+        <Galaxy ref={galaxy} count={q.galaxy} size={q.name === "low" ? 3.5 : q.name === "medium" || q.mobile ? 2.9 : 2.4} />
         <DiscHaze opacity={0.5} />
         {q.armPuffs > 0 && <PuffCloud puffs={armPuffs} motion={motion} fadeOut={[U6(0.26), U6(0.48)]} />}
         <CoreGlow />
@@ -297,7 +361,7 @@ export default function GalaxyCanvas({
   onReady: () => void;
 }) {
   const motion = useRef(1);
-  const q = TIERS[tier];
+  const q = useMemo(() => qualityFor(tier, forced), [tier, forced]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -321,6 +385,7 @@ export default function GalaxyCanvas({
       <Canvas
         key={tier}
         dpr={[1, q.dprMax]}
+        frameloop={q.mobile ? "never" : "always"}
         camera={{ fov: 46, near: 0.1, far: 1400, position: [0, 62, 50] }}
         gl={{ antialias: false, powerPreference: tier === "low" ? "default" : "high-performance", alpha: false, stencil: false, depth: true }}
         style={{ position: "absolute", inset: 0 }}

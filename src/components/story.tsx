@@ -36,7 +36,12 @@ export function Captions({ lines, className = "" }: { lines: Line[]; className?:
 
   useEffect(() => {
     let raf = 0;
+    // animating a blur filter on live text is the costliest thing a caption can do on a phone: touch gets opacity + lift only
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const last: { o: string; t: string; f: string; v: string }[] = lines.map(() => ({ o: "", t: "", f: "", v: "" }));
     const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden) return;
       const idx = journey.u * LAST;
       lines.forEach((l, i) => {
         const el = els.current[i];
@@ -44,12 +49,18 @@ export function Captions({ lines, className = "" }: { lines: Line[]; className?:
         const fade = Math.min(0.14, (l.to - l.from) * 0.3);
         const a = Math.min(1, Math.max(0, (idx - l.from) / fade)) * Math.min(1, Math.max(0, (l.to - idx) / fade));
         const k = idx < (l.from + l.to) / 2 ? 1 - a : -(1 - a);
-        el.style.opacity = a.toFixed(3);
-        el.style.transform = `translate3d(0, ${(k * 34).toFixed(1)}px, 0)`;
-        el.style.filter = a < 0.98 ? `blur(${((1 - a) * 8).toFixed(1)}px)` : "none";
-        el.style.visibility = a < 0.003 ? "hidden" : "visible";
+        const c = last[i];
+        const o = a.toFixed(3);
+        const t = `translate3d(0, ${(k * 34).toFixed(1)}px, 0)`;
+        const f = !touch && a < 0.98 ? `blur(${((1 - a) * 8).toFixed(1)}px)` : "none";
+        const v = a < 0.003 ? "hidden" : "visible";
+        // a caption that is fully on or fully off costs nothing: only touch styles that changed
+        if (v === "hidden" && c.v === "hidden") return;
+        if (c.o !== o) el.style.opacity = c.o = o;
+        if (c.t !== t) el.style.transform = c.t = t;
+        if (c.f !== f) el.style.filter = c.f = f;
+        if (c.v !== v) el.style.visibility = c.v = v;
       });
-      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

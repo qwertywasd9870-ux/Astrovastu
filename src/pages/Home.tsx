@@ -72,14 +72,14 @@ export default function HomePage() {
                   [
                     <>
                       {SITE.claims.rating}
-                      <span className="ml-1 text-xl text-cyan">★</span>
+                      <span className="ml-1 text-xl leading-none text-cyan">★</span>
                     </>,
                     "Client rating",
                   ],
                 ].map(([v, l]) => (
-                  <div key={l as string} className="glass rounded-2xl px-4 py-4 sm:px-5">
-                    <dt className="font-display text-3xl font-bold text-white sm:text-4xl">{v}</dt>
-                    <dd className="mt-1 font-mono text-[0.62rem] font-medium uppercase tracking-[0.16em] text-cyan sm:text-[0.66rem]">
+                  <div key={l as string} className="glass rounded-2xl px-3 py-4 sm:px-5">
+                    <dt className="whitespace-nowrap font-display text-[clamp(1.1rem,5.4vw,1.75rem)] font-bold leading-none text-white sm:leading-tight sm:text-4xl">{v}</dt>
+                    <dd className="mt-1.5 font-mono text-[0.58rem] font-medium uppercase tracking-[0.12em] text-cyan sm:text-[0.66rem] sm:tracking-[0.16em]">
                       {l}
                     </dd>
                   </div>

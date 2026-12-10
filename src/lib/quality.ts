@@ -44,6 +44,8 @@ export type Quality = {
   pulses: boolean;
   /** mouse / gyro-less pointer parallax */
   parallax: boolean;
+  /** phone / tablet budget in force: paced to 60fps, resolution scaled live, lighter scene */
+  mobile?: boolean;
 };
 
 export const TIERS: Record<TierName, Quality> = {
@@ -233,4 +235,50 @@ export function detectTier(): Detection {
 export function stepDown(t: TierName): TierName {
   const i = ORDER.indexOf(t);
   return ORDER[Math.min(ORDER.length - 1, i + 1)];
+}
+
+/**
+ * Phones and tablets: touch-first or a small physical screen. (A narrow desktop window is NOT mobile: laptops keep
+ * their own tiers untouched.)
+ */
+export function isMobileDevice(): boolean {
+  try {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const small = Math.min(window.screen.width, window.screen.height) < 768;
+    return coarse || small;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The phone budget. Even a flagship phone has a fraction of a laptop GPU's fill-rate and shares it with the browser's
+ * compositor, so a "high" tier meant for a desktop makes scrolling stutter. Every tier is capped here to a scene that a
+ * phone can hold at a steady 60fps; the look is the same, the star counts and render resolution are leaner.
+ */
+const MOBILE_CAP = {
+  galaxy: 30000,
+  backdrop: 2600,
+  pathDust: 900,
+  nebulaDust: 1500,
+  armPuffs: 70,
+  skyRes: 1280,
+  skyOctaves: 5,
+  dprMax: 1.25,
+  spikes: 7,
+  mahadeva: 8000,
+  meteors: 3,
+  comets: 4,
+  ambientComets: 1,
+  asteroids: 44,
+} as const;
+
+export function qualityFor(name: TierName, forced = false): Quality {
+  const base = TIERS[name];
+  if (name === "static" || forced || !isMobileDevice()) return base;
+  const out: Quality = { ...base, mobile: true, pulses: false };
+  (Object.keys(MOBILE_CAP) as (keyof typeof MOBILE_CAP)[]).forEach((k) => {
+    out[k] = Math.min(base[k], MOBILE_CAP[k]) as never;
+  });
+  return out;
 }

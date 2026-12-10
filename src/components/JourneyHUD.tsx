@@ -19,7 +19,12 @@ export default function JourneyHUD() {
   useEffect(() => {
     let raf = 0;
     let last = "";
+    let lastPct = -1;
+    // the rail only exists on very wide screens: on a phone there is nothing to update
+    const wide = window.matchMedia("(min-width: 1440px)");
     const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (!wide.matches || document.hidden) return;
       const u = journey.u;
       if (fill.current) fill.current.style.transform = `scaleY(${u})`;
       if (dot.current) dot.current.style.top = `${u * 100}%`;
@@ -33,8 +38,11 @@ export default function JourneyHUD() {
           if (t) t.dataset.on = i === n ? "1" : "0";
         });
       }
-      if (dist.current) dist.current.textContent = `${Math.round(u * 100)}%`;
-      raf = requestAnimationFrame(tick);
+      const pct = Math.round(u * 100);
+      if (pct !== lastPct) {
+        lastPct = pct;
+        if (dist.current) dist.current.textContent = `${pct}%`;
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
